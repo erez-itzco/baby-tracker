@@ -746,4 +746,851 @@
     setInterval(() => pullFromCloud(true), 15000);
   </script>
 </body>
+</html><!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="סטטוס מעקב עבור אורי" />
+  <title>סטטוס מעקב עבור אורי</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E🍼%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E🍼%3C/text%3E%3C/svg%3E" />
+
+  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%231e293b%27/%3E%3Ctext x=%2796%27 y=%27125%27 font-size=%27100%27 text-anchor=%27middle%27%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .btn-press:active { transform: scale(0.96); }
+    @keyframes vitaminFlash {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      50% { opacity: 0.65; transform: scale(1.015); box-shadow: 0 0 18px 4px rgba(251, 191, 36, 0.55); }
+    }
+    .vitamin-blink {
+      animation: vitaminFlash 1.1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200" id="appBody">
+
+  <div class="max-w-md mx-auto p-4 pb-20">
+    <header class="flex items-center justify-between mb-4 pt-1">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <span>🍼</span> סטטוס מעקב עבור אורי
+        </h1>
+        <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="syncStatus">מחובר ומסונכרן</span>
+          <span>•</span>
+          <span id="currentUserBadge" class="font-medium text-sky-400">אבא</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-lg" title="מצב יום/לילה" id="themeBtn">☀️</button>
+        <button onclick="openSettings()" class="px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-sm font-medium">⚙️ הגדרות</button>
+      </div>
+    </header>
+
+    <div id="vitaminAlertBanner" class="hidden vitamin-blink mb-4 p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/20 text-amber-100 items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="text-xl">💊</span>
+        <span>תזכורת: לא ניתן ויטמין ב-24 השעות האחרונות!</span>
+      </div>
+      <button onclick="logEvent('vitamin')" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 btn-press">
+        רשום ויטמין
+      </button>
+    </div>
+
+    <div id="lastSleepBanner" class="hidden mb-4 p-3.5 rounded-2xl border border-amber-400/60 bg-amber-500/15 text-amber-100 items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">😊</span>
+        <div>
+          <div class="text-xs text-amber-300 font-semibold">סה״כ זמן שינה אחרון</div>
+          <div class="text-base font-bold" id="lastSleepBannerText">—</div>
+        </div>
+      </div>
+      <button onclick="dismissSleepBanner()" class="px-2.5 py-1 rounded-lg bg-black/30 text-xs text-amber-200">סגור</button>
+    </div>
+
+    <section class="grid grid-cols-2 gap-2.5 mb-5" id="summaryGrid"></section>
+
+    <section class="grid grid-cols-2 gap-3 mb-6">
+      <div class="relative">
+        <button onclick="logFeedWithAutoWake('120 מ״ל')" class="btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-950/40 flex flex-col items-center justify-center gap-0.5 transition">
+          <span class="text-3xl">🍼</span>
+          <span class="font-bold text-lg">אוכל</span>
+          <span class="text-xs text-sky-100/90 font-medium">120 מ״ל</span>
+        </button>
+        <button onclick="openFeedNote()" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 text-white text-xs font-medium backdrop-blur-sm">
+          + פרט
+        </button>
+      </div>
+
+      <button onclick="logEvent('poop')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-lg shadow-orange-950/40 flex flex-col items-center justify-center gap-1 transition">
+        <span class="text-3xl">💩</span>
+        <span class="font-bold text-lg">קקי</span>
+      </button>
+
+      <button onclick="logEvent('pee')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-950/40 flex flex-col items-center justify-center gap-1 transition">
+        <span class="text-3xl">💧</span>
+        <span class="font-bold text-lg">פיפי</span>
+      </button>
+
+      <button id="vitaminBtn" onclick="logEvent('vitamin')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg shadow-indigo-950/40 flex flex-col items-center justify-center gap-1 transition">
+        <span class="text-3xl">💊</span>
+        <span class="font-bold text-lg">ויטמין</span>
+      </button>
+
+      <button onclick="logEvent('sleep')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg shadow-violet-950/40 flex flex-col items-center justify-center gap-1 transition">
+        <span class="text-3xl">😴</span>
+        <span class="font-bold text-lg">נרדם</span>
+      </button>
+
+      <button onclick="logWakeUp()" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white shadow-lg shadow-amber-950/40 flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-3xl">😊</span>
+        <span class="font-bold text-lg">התעורר</span>
+        <span class="text-xs text-amber-100 font-medium" id="wakeSubText">חשב זמן שינה</span>
+      </button>
+
+      <button id="tummyBtn" onclick="toggleTummyTimer()" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-3xl" id="tummyIcon">👶</span>
+        <span class="font-bold text-lg" id="tummyLabel">זמן בטן</span>
+        <span class="text-xs text-pink-100 font-mono font-semibold" id="tummySub">התחל טיימר</span>
+      </button>
+
+      <button onclick="logEvent('bath')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-lg shadow-cyan-950/40 flex flex-col items-center justify-center gap-1 transition">
+        <span class="text-3xl">🛁</span>
+        <span class="font-bold text-lg">זמן מקלחת</span>
+      </button>
+    </section>
+
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">היסטוריית פעילות (לחיצה לעריכה)</h2>
+        <button onclick="manualRefresh()" class="text-xs text-sky-400 hover:underline">רענן עכשיו ↻</button>
+      </div>
+      <div id="historyList" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <!-- חלון קופץ להתראת ויטמין בפתיחת האפליקציה -->
+  <div id="vitaminPopupModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl w-full max-w-sm p-5 text-center shadow-2xl">
+      <div class="text-4xl mb-2">💊</div>
+      <h3 class="text-lg font-bold text-amber-300 mb-1">תזכורת ויטמין לאורי</h3>
+      <p class="text-sm text-slate-300 mb-4">עברו מעל 24 שעות מאז הפעם האחרונה שנרשם ויטמין.</p>
+      <div class="flex gap-2">
+        <button onclick="confirmVitaminFromPopup()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm btn-press">
+          נתתי ויטמין עכשיו ✓
+        </button>
+        <button onclick="closeModal('vitaminPopupModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">
+          אחר כך
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="feedModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
+      <h3 class="text-lg font-bold mb-3">פרטי האכלה 🍼</h3>
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button onclick="selectFeedPreset('60 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">60 מ״ל</button>
+        <button onclick="selectFeedPreset('90 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">90 מ״ל</button>
+        <button onclick="selectFeedPreset('120 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">120 מ״ל</button>
+        <button onclick="selectFeedPreset('150 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">150 מ״ל</button>
+        <button onclick="selectFeedPreset('הנקה ימין')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">הנקה ימין</button>
+        <button onclick="selectFeedPreset('הנקה שמאל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">הנקה שמאל</button>
+      </div>
+      <input id="feedCustomInput" type="text" placeholder="או הקלד כמות / הערה..." class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white mb-4 focus:outline-none focus:border-sky-500" />
+      <div class="flex gap-2">
+        <button onclick="confirmFeedNote()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white">שמור</button>
+        <button onclick="closeModal('feedModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
+      <h3 class="text-lg font-bold mb-1" id="editModalTitle">עריכת רישום</h3>
+      <p class="text-xs text-slate-400 mb-4">עדכון שעה או מחיקת רישום שגוי</p>
+      <label class="block text-xs text-slate-400 mb-1">שעה ותאריך</label>
+      <input id="editTimeInput" type="datetime-local" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white mb-4" />
+      <div class="flex gap-2">
+        <button onclick="saveEditEvent()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white">עדכן</button>
+        <button onclick="deleteEditEvent()" class="px-4 py-2.5 rounded-xl bg-rose-600/90 font-bold text-white">מחק</button>
+        <button onclick="closeModal('editModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
+      <h3 class="text-lg font-bold mb-3">הגדרות וסנכרון זוגי ⚙️</h3>
+
+      <label class="block text-xs text-slate-400 mb-1.5">מי מתעד במכשיר הזה?</label>
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="roleDadBtn" onclick="setRole('אבא')" class="py-2 rounded-xl border font-bold text-sm">👨 אבא</button>
+        <button id="roleMomBtn" onclick="setRole('אמא')" class="py-2 rounded-xl border font-bold text-sm">👩 אמא</button>
+      </div>
+
+      <label class="block text-xs text-slate-400 mb-1">קוד משפחה משותף (לסנכרון בין המכשירים)</label>
+      <p class="text-xs text-slate-400 mb-2">הזינו את אותו הקוד בדיוק בשני הטלפונים:</p>
+      <div class="flex gap-2 mb-4">
+        <input id="familyCodeInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-center uppercase tracking-wider" />
+        <button onclick="copyFamilyCode()" class="px-3 py-2 rounded-xl bg-slate-700 text-xs font-medium">העתק</button>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-4">
+        <div>
+          <div class="text-sm font-semibold">התראת ויטמין (24 שעות) 💊</div>
+          <div class="text-xs text-slate-400">הודעה קופצת, צפצוף והבהוב אם לא נלחץ</div>
+        </div>
+        <input id="vitaminAlertToggle" type="checkbox" class="w-5 h-5 accent-amber-500 cursor-pointer" />
+      </div>
+
+      <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-white mb-2">שמור וסנכרן</button>
+      <button onclick="closeModal('settingsModal')" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">סגור</button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    const TYPES = {
+      feed:    { label: 'אוכל',       icon: '🍼', color: 'text-sky-400' },
+      poop:    { label: 'קקי',        icon: '💩', color: 'text-amber-400' },
+      pee:     { label: 'פיפי',       icon: '💧', color: 'text-teal-400' },
+      vitamin: { label: 'ויטמין',     icon: '💊', color: 'text-purple-400' },
+      sleep:   { label: 'נרדם',       icon: '😴', color: 'text-indigo-400' },
+      wake:    { label: 'התעורר',     icon: '😊', color: 'text-amber-300' },
+      tummy:   { label: 'זמן בטן',   icon: '👶', color: 'text-rose-400' },
+      bath:    { label: 'זמן מקלחת', icon: '🛁', color: 'text-cyan-400' }
+    };
+
+    const SYNC_SERVER = 'https://ntfy.sh';
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
+    let state = {
+      events: JSON.parse(localStorage.getItem('bt_events') || '[]'),
+      role: localStorage.getItem('bt_role') || 'אבא',
+      familyCode: localStorage.getItem('bt_family') || ('BABY-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
+      dark: localStorage.getItem('bt_dark') !== 'false',
+      vitaminAlert: localStorage.getItem('bt_vitamin_alert') !== 'false',
+      tummyStartTs: Number(localStorage.getItem('bt_tummy_start') || '0') || null
+    };
+
+    localStorage.setItem('bt_family', state.familyCode);
+    let editingId = null;
+    let beepedThisOpen = false;
+    let poppedThisOpen = false;
+    let audioCtx = null;
+
+    function formatDuration(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h} ש׳ ${m} דק׳`;
+      if (m > 0) return `${m} דק׳ ${s} שנ׳`;
+      return `${s} שנ׳`;
+    }
+
+    function formatSleepDuration(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (h > 0 && m > 0) return `${h} ש׳ ו-${m} דק׳`;
+      if (h > 0) return `${h} שעות`;
+      if (m > 0) return `${m} דק׳`;
+      return `${sec} שנ׳`;
+    }
+
+    function formatStopwatch(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getOpenSleepEvent(beforeTs = Date.now()) {
+      const lastSleep = state.events.find(e => e.type === 'sleep' && e.ts <= beforeTs);
+      if (!lastSleep) return null;
+      const wakeAfterSleep = state.events.find(e => e.type === 'wake' && e.ts > lastSleep.ts && e.ts <= beforeTs);
+      if (wakeAfterSleep) return null;
+      return lastSleep;
+    }
+
+    function createWakeEventIfNeeded(nowTs, showBanner = true) {
+      const openSleep = getOpenSleepEvent(nowTs);
+      if (!openSleep) return null;
+
+      const sleepSec = Math.max(1, Math.floor((nowTs - openSleep.ts) / 1000));
+      const formatted = formatSleepDuration(sleepSec);
+      const note = `ישן ${formatted}`;
+      const bannerMsg = `ישן סה״כ ${formatted} (מ-${formatTime(openSleep.ts)} עד ${formatTime(nowTs)})`;
+
+      const wakeEv = {
+        id: nowTs.toString(36) + Math.random().toString(36).slice(2, 5),
+        type: 'wake',
+        note,
+        sleepDurationSec: sleepSec,
+        by: state.role,
+        ts: nowTs
+      };
+      state.events.unshift(wakeEv);
+
+      if (showBanner) {
+        const banner = document.getElementById('lastSleepBanner');
+        const bannerText = document.getElementById('lastSleepBannerText');
+        bannerText.textContent = bannerMsg;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+
+      return { wakeEv, formatted, note };
+    }
+
+    function logWakeUp() {
+      const now = Date.now();
+      const created = createWakeEventIfNeeded(now, true);
+
+      if (!created) {
+        const ev = {
+          id: now.toString(36) + Math.random().toString(36).slice(2, 5),
+          type: 'wake',
+          note: 'ללא שעת הירדמות קודמת',
+          sleepDurationSec: 0,
+          by: state.role,
+          ts: now
+        };
+        state.events.unshift(ev);
+        const banner = document.getElementById('lastSleepBanner');
+        const bannerText = document.getElementById('lastSleepBannerText');
+        bannerText.textContent = 'לא נמצאה לחיצה קודמת על "נרדם"';
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+
+      saveLocal();
+      render();
+      showToast(created ? `😊 התעורר! ${created.note}` : '😊 נרשם: התעורר');
+      pushToCloud();
+    }
+
+    function logFeedWithAutoWake(note = '120 מ״ל') {
+      const now = Date.now();
+      const autoWake = createWakeEventIfNeeded(now, true);
+
+      const feedEv = {
+        id: (now + 1).toString(36) + Math.random().toString(36).slice(2, 5),
+        type: 'feed',
+        note,
+        by: state.role,
+        ts: now
+      };
+      state.events.unshift(feedEv);
+      saveLocal();
+      render();
+
+      if (autoWake) {
+        showToast(`🍼 אוכל (${note}) + 😊 התעורר (${autoWake.note})`);
+      } else {
+        showToast(`🍼 נרשם: אוכל (${note})`);
+      }
+      pushToCloud();
+    }
+
+    function dismissSleepBanner() {
+      const banner = document.getElementById('lastSleepBanner');
+      banner.classList.add('hidden');
+      banner.classList.remove('flex');
+    }
+
+    function getTodaySleepSeconds() {
+      const todayStr = new Date().toDateString();
+      return state.events
+        .filter(e => e.type === 'wake' && new Date(e.ts).toDateString() === todayStr)
+        .reduce((sum, e) => sum + (Number(e.sleepDurationSec) || 0), 0);
+    }
+
+    function getActiveTummySeconds() {
+      if (!state.tummyStartTs) return 0;
+      return Math.max(0, Math.floor((Date.now() - state.tummyStartTs) / 1000));
+    }
+
+    function getTodayTummySeconds() {
+      const todayStr = new Date().toDateString();
+      const savedSec = state.events
+        .filter(e => e.type === 'tummy' && new Date(e.ts).toDateString() === todayStr)
+        .reduce((sum, e) => sum + (Number(e.durationSec) || 0), 0);
+      return savedSec + getActiveTummySeconds();
+    }
+
+    function toggleTummyTimer() {
+      if (!state.tummyStartTs) {
+        state.tummyStartTs = Date.now();
+        localStorage.setItem('bt_tummy_start', String(state.tummyStartTs));
+        showToast('👶 טיימר זמן בטן התחיל');
+        render();
+      } else {
+        const elapsedSec = Math.max(1, Math.floor((Date.now() - state.tummyStartTs) / 1000));
+        const startTs = state.tummyStartTs;
+        state.tummyStartTs = null;
+        localStorage.removeItem('bt_tummy_start');
+        const label = formatDuration(elapsedSec);
+        const ev = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          type: 'tummy',
+          note: label,
+          durationSec: elapsedSec,
+          by: state.role,
+          ts: startTs
+        };
+        state.events.unshift(ev);
+        saveLocal();
+        render();
+        showToast(`👶 זמן בטן נשמר: ${label}`);
+        pushToCloud();
+      }
+    }
+
+    function hasVitaminInLast24h() {
+      const cutoff = Date.now() - TWENTY_FOUR_HOURS_MS;
+      return state.events.some(ev => ev.type === 'vitamin' && ev.ts >= cutoff);
+    }
+
+    function shouldAlertVitamin() {
+      return state.vitaminAlert && !hasVitaminInLast24h();
+    }
+
+    function playBeep() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (audioCtx.state !== 'running') return false;
+
+        const now = audioCtx.currentTime;
+        [0, 0.22].forEach(offset => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.2, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.17);
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function triggerVitaminAlertOnOpen() {
+      if (!shouldAlertVitamin()) {
+        closeModal('vitaminPopupModal');
+        return;
+      }
+      if (!poppedThisOpen) {
+        poppedThisOpen = true;
+        const modal = document.getElementById('vitaminPopupModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      if (!beepedThisOpen && playBeep()) {
+        beepedThisOpen = true;
+      }
+    }
+
+    function confirmVitaminFromPopup() {
+      closeModal('vitaminPopupModal');
+      logEvent('vitamin');
+    }
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+      window.addEventListener(evtName, () => {
+        if (!beepedThisOpen && shouldAlertVitamin() && playBeep()) {
+          beepedThisOpen = true;
+        }
+      }, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        beepedThisOpen = false;
+        poppedThisOpen = false;
+        render();
+        triggerVitaminAlertOnOpen();
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 3000);
+    }
+
+    function applyTheme() {
+      const body = document.getElementById('appBody');
+      const btn = document.getElementById('themeBtn');
+      if (state.dark) {
+        body.className = 'bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200';
+        btn.textContent = '☀️';
+      } else {
+        body.className = 'bg-slate-100 text-slate-900 min-h-screen transition-colors duration-200';
+        btn.textContent = '🌙';
+      }
+      render();
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      localStorage.setItem('bt_dark', state.dark);
+      applyTheme();
+    }
+
+    function saveLocal() {
+      state.events.sort((a, b) => b.ts - a.ts);
+      state.events = state.events.slice(0, 120);
+      localStorage.setItem('bt_events', JSON.stringify(state.events));
+    }
+
+    async function pushToCloud() {
+      const dot = document.getElementById('syncDot');
+      const status = document.getElementById('syncStatus');
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse';
+      status.textContent = 'מסנכרן...';
+      try {
+        const topic = 'babytracker_sync_' + state.familyCode.replace(/[^a-zA-Z0-9_-]/g, '');
+        await fetch(`${SYNC_SERVER}/${topic}`, {
+          method: 'POST',
+          body: JSON.stringify({ updated: Date.now(), events: state.events })
+        });
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        status.textContent = 'מסונכרן';
+      } catch (e) {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
+        status.textContent = 'שמור מקומית';
+      }
+    }
+
+    async function pullFromCloud(silent = true) {
+      try {
+        const topic = 'babytracker_sync_' + state.familyCode.replace(/[^a-zA-Z0-9_-]/g, '');
+        const res = await fetch(`${SYNC_SERVER}/${topic}/json?poll=1&since=24h`);
+        if (!res.ok) return;
+        const text = await res.text();
+        const lines = text.trim().split('\n').filter(Boolean);
+        if (!lines.length) return;
+        const lastMsg = JSON.parse(lines[lines.length - 1]);
+        if (lastMsg && lastMsg.message) {
+          const payload = JSON.parse(lastMsg.message);
+          if (Array.isArray(payload.events)) {
+            state.events = payload.events;
+            saveLocal();
+            render();
+            triggerVitaminAlertOnOpen();
+            if (!silent) showToast('הנתונים עודכנו מהענן ✓');
+          }
+        }
+      } catch (e) {
+        if (!silent) showToast('לא ניתן להתחבר כרגע');
+      }
+    }
+
+    function manualRefresh() {
+      pullFromCloud(false);
+    }
+
+    function logEvent(type, note = '') {
+      const ev = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        type,
+        note,
+        by: state.role,
+        ts: Date.now()
+      };
+      state.events.unshift(ev);
+      saveLocal();
+      render();
+      showToast(`${TYPES[type].icon} נרשם: ${TYPES[type].label}${note ? ' (' + note + ')' : ''}`);
+      pushToCloud();
+    }
+
+    function openFeedNote() {
+      document.getElementById('feedCustomInput').value = '';
+      document.getElementById('feedModal').classList.remove('hidden');
+      document.getElementById('feedModal').classList.add('flex');
+    }
+
+    function selectFeedPreset(val) {
+      closeModal('feedModal');
+      logFeedWithAutoWake(val);
+    }
+
+    function confirmFeedNote() {
+      const val = document.getElementById('feedCustomInput').value.trim();
+      closeModal('feedModal');
+      logFeedWithAutoWake(val || '120 מ״ל');
+    }
+
+    function openEdit(id) {
+      const ev = state.events.find(x => x.id === id);
+      if (!ev) return;
+      editingId = id;
+      document.getElementById('editModalTitle').textContent = `עריכת ${TYPES[ev.type].label} ${TYPES[ev.type].icon}`;
+      const d = new Date(ev.ts);
+      const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('editTimeInput').value = localIso;
+      document.getElementById('editModal').classList.remove('hidden');
+      document.getElementById('editModal').classList.add('flex');
+    }
+
+    function saveEditEvent() {
+      const val = document.getElementById('editTimeInput').value;
+      if (!val || !editingId) return;
+      const ev = state.events.find(x => x.id === editingId);
+      if (ev) {
+        ev.ts = new Date(val).getTime();
+        saveLocal();
+        render();
+        pushToCloud();
+        showToast('השעה עודכנה ✓');
+      }
+      closeModal('editModal');
+    }
+
+    function deleteEditEvent() {
+      if (!editingId) return;
+      state.events = state.events.filter(x => x.id !== editingId);
+      saveLocal();
+      render();
+      pushToCloud();
+      showToast('הרישום נמחק');
+      closeModal('editModal');
+    }
+
+    function openSettings() {
+      document.getElementById('familyCodeInput').value = state.familyCode;
+      document.getElementById('vitaminAlertToggle').checked = state.vitaminAlert;
+      updateRoleButtons();
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    }
+
+    function setRole(role) {
+      state.role = role;
+      updateRoleButtons();
+    }
+
+    function updateRoleButtons() {
+      const dad = document.getElementById('roleDadBtn');
+      const mom = document.getElementById('roleMomBtn');
+      dad.className = state.role === 'אבא'
+        ? 'py-2 rounded-xl border border-sky-500 bg-sky-500/20 text-sky-300 font-bold text-sm'
+        : 'py-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-400 font-bold text-sm';
+      mom.className = state.role === 'אמא'
+        ? 'py-2 rounded-xl border border-pink-500 bg-pink-500/20 text-pink-300 font-bold text-sm'
+        : 'py-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-400 font-bold text-sm';
+    }
+
+    function copyFamilyCode() {
+      const inp = document.getElementById('familyCodeInput');
+      inp.select();
+      navigator.clipboard?.writeText(inp.value);
+      showToast('קוד המשפחה הועתק!');
+    }
+
+    function saveSettings() {
+      const code = document.getElementById('familyCodeInput').value.trim().toUpperCase();
+      if (code) state.familyCode = code;
+      state.vitaminAlert = document.getElementById('vitaminAlertToggle').checked;
+      localStorage.setItem('bt_role', state.role);
+      localStorage.setItem('bt_family', state.familyCode);
+      localStorage.setItem('bt_vitamin_alert', state.vitaminAlert);
+      closeModal('settingsModal');
+      render();
+      pullFromCloud(false);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id).classList.remove('flex');
+    }
+
+    function formatAgo(ts) {
+      const diffMin = Math.floor((Date.now() - ts) / 60000);
+      if (diffMin < 1) return 'ממש עכשיו';
+      if (diffMin < 60) return `לפני ${diffMin} דק׳`;
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      if (h < 24) return `לפני ${h} שע׳${m ? ` ו-${m} דק׳` : ''}`;
+      return `לפני ${Math.floor(h / 24)} ימים`;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const today = new Date();
+      const isToday = d.toDateString() === today.toDateString();
+      const time = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      return isToday ? time : `${d.getDate()}/${d.getMonth() + 1} ${time}`;
+    }
+
+    function renderTummyButton() {
+      const btn = document.getElementById('tummyBtn');
+      const sub = document.getElementById('tummySub');
+      if (state.tummyStartTs) {
+        btn.className = 'btn-press h-28 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-950/50 ring-2 ring-emerald-300 flex flex-col items-center justify-center gap-0.5 transition';
+        sub.textContent = `רץ ${formatStopwatch(getActiveTummySeconds())} • עצור`;
+      } else {
+        btn.className = 'btn-press h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 flex flex-col items-center justify-center gap-0.5 transition';
+        sub.textContent = 'התחל טיימר';
+      }
+    }
+
+    function renderWakeSubtext() {
+      const wakeSub = document.getElementById('wakeSubText');
+      const openSleep = getOpenSleepEvent();
+      if (openSleep) {
+        const sec = Math.max(0, Math.floor((Date.now() - openSleep.ts) / 1000));
+        wakeSub.textContent = `ישן כבר ${formatSleepDuration(sec)}`;
+      } else {
+        wakeSub.textContent = 'חשב זמן שינה';
+      }
+    }
+
+    function render() {
+      document.getElementById('currentUserBadge').textContent = state.role;
+      renderTummyButton();
+      renderWakeSubtext();
+
+      const cardBg = state.dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm';
+      const subText = state.dark ? 'text-slate-400' : 'text-slate-500';
+
+      const banner = document.getElementById('vitaminAlertBanner');
+      const vitaminBtn = document.getElementById('vitaminBtn');
+      const alertActive = shouldAlertVitamin();
+
+      if (alertActive) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        vitaminBtn.classList.add('vitamin-blink', 'ring-2', 'ring-amber-400');
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        vitaminBtn.classList.remove('vitamin-blink', 'ring-2', 'ring-amber-400');
+        closeModal('vitaminPopupModal');
+      }
+
+      const todayStr = new Date().toDateString();
+      const summaryHtml = Object.entries(TYPES).map(([key, meta]) => {
+        const last = state.events.find(e => e.type === key);
+        const todayCount = state.events.filter(e => e.type === key && new Date(e.ts).toDateString() === todayStr).length;
+
+        if (key === 'tummy') {
+          const todaySec = getTodayTummySeconds();
+          return `
+            <div class="p-3 rounded-2xl border ${cardBg}">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-medium ${subText}">${meta.icon} ${meta.label}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">היום: ${todayCount}</span>
+              </div>
+              <div class="text-base font-bold truncate">${todaySec > 0 || state.tummyStartTs ? formatDuration(todaySec) : '0 שנ׳'}</div>
+              <div class="text-[11px] ${subText} mt-0.5">${state.tummyStartTs ? 'טיימר פעיל עכשיו...' : (last ? `אחרון: ${formatTime(last.ts)}` : 'סה״כ היום')}</div>
+            </div>
+          `;
+        }
+
+        if (key === 'wake') {
+          const todaySleepSec = getTodaySleepSeconds();
+          return `
+            <div class="p-3 rounded-2xl border ${cardBg}">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-medium ${subText}">${meta.icon} ${meta.label}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">היום: ${todayCount}</span>
+              </div>
+              <div class="text-base font-bold truncate">${last && last.sleepDurationSec ? formatSleepDuration(last.sleepDurationSec) : (last ? formatAgo(last.ts) : 'אין רישום')}</div>
+              <div class="text-[11px] ${subText} mt-0.5">${todaySleepSec > 0 ? `סה״כ שינה היום: ${formatSleepDuration(todaySleepSec)}` : (last ? `בשעה ${formatTime(last.ts)}` : '—')}</div>
+            </div>
+          `;
+        }
+
+        const vitaminHighlight = (key === 'vitamin' && alertActive)
+          ? 'border-2 border-amber-400 vitamin-blink'
+          : `border ${cardBg}`;
+
+        return `
+          <div class="p-3 rounded-2xl ${vitaminHighlight} ${key === 'vitamin' && alertActive ? (state.dark ? 'bg-amber-950/30' : 'bg-amber-50') : ''}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium ${subText}">${meta.icon} ${meta.label}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">היום: ${todayCount}</span>
+            </div>
+            <div class="text-base font-bold truncate">${last ? formatAgo(last.ts) : 'אין רישום'}</div>
+            <div class="text-[11px] ${subText} mt-0.5">${last ? `בשעה ${formatTime(last.ts)}${last.note ? ' • ' + last.note : ''}` : '—'}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('summaryGrid').innerHTML = summaryHtml;
+
+      const listEl = document.getElementById('historyList');
+      if (!state.events.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-sm ${subText}">עדיין אין פעילות מתועדת. לחצו על אחד הכפתורים למעלה!</div>`;
+        return;
+      }
+
+      const lastFeedEvent = state.events.find(e => e.type === 'feed');
+      const lastFeedId = lastFeedEvent ? lastFeedEvent.id : null;
+
+      listEl.innerHTML = state.events.map(ev => {
+        const meta = TYPES[ev.type] || TYPES.feed;
+        const isLastFeed = ev.type === 'feed' && ev.id === lastFeedId;
+        const rowStyle = isLastFeed
+          ? (state.dark
+              ? 'bg-sky-950/80 border-2 border-sky-400 shadow-md shadow-sky-950/60'
+              : 'bg-sky-50 border-2 border-sky-500 shadow-md shadow-sky-200/60')
+          : `border ${cardBg}`;
+        const timeStyle = isLastFeed
+          ? (state.dark ? 'text-sky-300' : 'text-sky-700')
+          : subText;
+
+        return `
+          <div onclick="openEdit('${ev.id}')" class="flex items-center justify-between p-3 rounded-xl ${rowStyle} cursor-pointer active:opacity-75 transition">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${meta.icon}</span>
+              <div>
+                <div class="font-bold text-sm flex flex-wrap items-center gap-1.5">
+                  <span>${meta.label}</span>
+                  ${ev.note ? `<span class="text-xs font-normal px-2 py-0.5 rounded-full ${isLastFeed ? 'bg-sky-500 text-white font-semibold' : 'bg-sky-500/15 text-sky-400'}">${ev.note}</span>` : ''}
+                  ${isLastFeed ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">אחרונה</span>` : ''}
+                </div>
+                <div class="text-xs ${subText}">${formatAgo(ev.ts)} • ע״י ${ev.by || 'הורה'}</div>
+              </div>
+            </div>
+            <div class="text-sm font-mono font-semibold ${timeStyle}">${formatTime(ev.ts)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    applyTheme();
+    triggerVitaminAlertOnOpen();
+    pullFromCloud(true);
+    setInterval(render, 1000);
+    setInterval(() => pullFromCloud(true), 15000);
+  </script>
+</body>
 </html>
