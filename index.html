@@ -514,10 +514,11 @@
 
     const SYNC_SERVER = 'https://ntfy.sh';
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
-    const TUMMY_GOAL_SECONDS = 15 * 60; // 15 דקות בתוך 24 שעות
+    const TUMMY_GOAL_SECONDS = 15 * 60;
 
     let state = {
       events: JSON.parse(localStorage.getItem('bt_events') || '[]'),
+      deletedIds: JSON.parse(localStorage.getItem('bt_deleted_ids') || '[]'),
       role: localStorage.getItem('bt_role') || 'אבא',
       familyCode: localStorage.getItem('bt_family') || ('BABY-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
       dark: localStorage.getItem('bt_dark') !== 'false',
@@ -525,7 +526,7 @@
       vitaminAlert: localStorage.getItem('bt_vitamin_alert') !== 'false',
       tummyAlert: localStorage.getItem('bt_tummy_alert') !== 'false',
       tummyStartTs: Number(localStorage.getItem('bt_tummy_start') || '0') || null,
-      profile: JSON.parse(localStorage.getItem('bt_profile') || '{"birthDate":"","weightKg":"","heightCm":"","logs":[]}')
+      profile: JSON.parse(localStorage.getItem('bt_profile') || '{"birthDate":"","weightKg":"","heightCm":"","logs":[],"updatedAt":0}')
     };
 
     localStorage.setItem('bt_family', state.familyCode);
@@ -535,9 +536,73 @@
     let tummyPoppedThisOpen = false;
     let activeReportPeriod = 'daily';
     let audioCtx = null;
+    let isSyncing = false;
 
     function t(key) {
       return (I18N[state.lang] && I18N[state.lang][key]) || I18N.he[key] || key;
+    }
+
+    function makeEventId(prefix = '') {
+      return `${prefix}${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    /* --- פונקציות מיזוג למניעת דריסת רישומים בין המכשירים --- */
+    function mergeDeletedIds(localDeleted = [], remoteDeleted = []) {
+      const merged = new Set([...(localDeleted || []), ...(remoteDeleted || [])]);
+      return Array.from(merged).slice(-300);
+    }
+
+    function mergeEvents(localEvents = [], remoteEvents = [], deletedSet = new Set()) {
+      const map = new Map();
+
+      const ingest = (ev) => {
+        if (!ev || !ev.id) return;
+        if (deletedSet.has(ev.id)) return;
+        const existing = map.get(ev.id);
+        if (!existing) {
+          map.set(ev.id, { ...ev });
+        } else {
+          const existingRev = Number(existing.updatedAt || existing.ts || 0);
+          const incomingRev = Number(ev.updatedAt || ev.ts || 0);
+          if (incomingRev >= existingRev) {
+            map.set(ev.id, { ...existing, ...ev });
+          }
+        }
+      };
+
+      localEvents.forEach(ingest);
+      remoteEvents.forEach(ingest);
+
+      return Array.from(map.values())
+        .sort((a, b) => b.ts - a.ts)
+        .slice(0, 250);
+    }
+
+    function mergeProfile(localProf = {}, remoteProf = {}) {
+      const localLogs = Array.isArray(localProf.logs) ? localProf.logs : [];
+      const remoteLogs = Array.isArray(remoteProf.logs) ? remoteProf.logs : [];
+      const logMap = new Map();
+
+      [...localLogs, ...remoteLogs].forEach(item => {
+        if (!item || !item.ts) return;
+        const key = `${item.ts}_${item.weightKg || ''}_${item.heightCm || ''}`;
+        if (!logMap.has(key)) logMap.set(key, item);
+      });
+
+      const mergedLogs = Array.from(logMap.values())
+        .sort((a, b) => b.ts - a.ts)
+        .slice(0, 60);
+
+      const useRemoteBase = Number(remoteProf.updatedAt || 0) > Number(localProf.updatedAt || 0);
+      const base = useRemoteBase ? remoteProf : localProf;
+
+      return {
+        birthDate: base.birthDate || remoteProf.birthDate || localProf.birthDate || '',
+        weightKg: base.weightKg || remoteProf.weightKg || localProf.weightKg || '',
+        heightCm: base.heightCm || remoteProf.heightCm || localProf.heightCm || '',
+        updatedAt: Math.max(Number(localProf.updatedAt || 0), Number(remoteProf.updatedAt || 0)),
+        logs: mergedLogs
+      };
     }
 
     function calculateBMI(weightKg, heightCm) {
@@ -713,12 +778,13 @@
         : `ישן סה״כ ${formatted} (מ-${formatTime(openSleep.ts)} עד ${formatTime(nowTs)})`;
 
       const wakeEv = {
-        id: nowTs.toString(36) + Math.random().toString(36).slice(2, 5),
+        id: makeEventId('w_'),
         type: 'wake',
         note,
         sleepDurationSec: sleepSec,
         by: state.role,
-        ts: nowTs
+        ts: nowTs,
+        updatedAt: nowTs
       };
       state.events.unshift(wakeEv);
 
@@ -739,12 +805,13 @@
 
       if (!created) {
         const ev = {
-          id: now.toString(36) + Math.random().toString(36).slice(2, 5),
+          id: makeEventId('w_'),
           type: 'wake',
           note: state.lang === 'en' ? 'No prior sleep logged' : 'ללא שעת הירדמות קודמת',
           sleepDurationSec: 0,
           by: state.role,
-          ts: now
+          ts: now,
+          updatedAt: now
         };
         state.events.unshift(ev);
         const banner = document.getElementById('lastSleepBanner');
@@ -757,7 +824,7 @@
       saveLocal();
       render();
       showToast(created ? `😊 ${t('wake')}! ${created.note}` : `😊 ${t('wake')}`);
-      pushToCloud();
+      syncWithCloud();
     }
 
     function logFeedWithAutoWake(note = '120 מ״ל') {
@@ -765,11 +832,12 @@
       const autoWake = createWakeEventIfNeeded(now, true);
 
       const feedEv = {
-        id: (now + 1).toString(36) + Math.random().toString(36).slice(2, 5),
+        id: makeEventId('f_'),
         type: 'feed',
         note,
         by: state.role,
-        ts: now
+        ts: now,
+        updatedAt: now
       };
       state.events.unshift(feedEv);
       saveLocal();
@@ -780,7 +848,7 @@
       } else {
         showToast(`🍼 ${t('feed')} (${note})`);
       }
-      pushToCloud();
+      syncWithCloud();
     }
 
     function dismissSleepBanner() {
@@ -830,18 +898,19 @@
         localStorage.removeItem('bt_tummy_start');
         const label = formatDuration(elapsedSec);
         const ev = {
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          id: makeEventId('t_'),
           type: 'tummy',
           note: label,
           durationSec: elapsedSec,
           by: state.role,
-          ts: startTs
+          ts: startTs,
+          updatedAt: Date.now()
         };
         state.events.unshift(ev);
         saveLocal();
         render();
         showToast(`👶 ${t('tummy')}: ${label}`);
-        pushToCloud();
+        syncWithCloud();
       }
     }
 
@@ -942,6 +1011,7 @@
         beepedThisOpen = false;
         vitPoppedThisOpen = false;
         tummyPoppedThisOpen = false;
+        pullFromCloud(true);
         render();
         triggerAlertsOnOpen();
       }
@@ -975,6 +1045,7 @@
       state.profile.birthDate = birthDate;
       state.profile.weightKg = weightKg;
       state.profile.heightCm = heightCm;
+      state.profile.updatedAt = Date.now();
 
       if (weightKg || heightCm) {
         if (!Array.isArray(state.profile.logs)) state.profile.logs = [];
@@ -993,7 +1064,7 @@
       closeModal('childProfileModal');
       render();
       showToast(state.lang === 'en' ? 'Child profile saved ✓' : 'פרטי הילד נשמרו ✓');
-      pushToCloud();
+      syncWithCloud();
     }
 
     function renderGrowthLogs() {
@@ -1162,9 +1233,72 @@
     }
 
     function saveLocal() {
-      state.events.sort((a, b) => b.ts - a.ts);
-      state.events = state.events.slice(0, 250);
+      const deletedSet = new Set(state.deletedIds || []);
+      state.events = mergeEvents(state.events, [], deletedSet);
       localStorage.setItem('bt_events', JSON.stringify(state.events));
+      localStorage.setItem('bt_deleted_ids', JSON.stringify(state.deletedIds || []));
+      localStorage.setItem('bt_profile', JSON.stringify(state.profile));
+    }
+
+    function getTopicName() {
+      const cleanCode = (state.familyCode || 'DEFAULT').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      return 'babytracker_sync_' + cleanCode;
+    }
+
+    async function pullFromCloud(silent = true) {
+      try {
+        const topic = getTopicName();
+        const res = await fetch(`${SYNC_SERVER}/${topic}/json?poll=1&since=48h`, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const text = await res.text();
+        const lines = text.trim().split('\n').filter(Boolean);
+        if (!lines.length) return true;
+
+        let allRemoteEvents = [];
+        let allRemoteDeleted = [...(state.deletedIds || [])];
+        let latestMergedProfile = { ...state.profile };
+
+        for (const line of lines) {
+          try {
+            const msgObj = JSON.parse(line);
+            if (!msgObj || !msgObj.message) continue;
+            const payload = JSON.parse(msgObj.message);
+            if (Array.isArray(payload.deletedIds)) {
+              allRemoteDeleted = mergeDeletedIds(allRemoteDeleted, payload.deletedIds);
+            }
+            if (Array.isArray(payload.events)) {
+              allRemoteEvents = allRemoteEvents.concat(payload.events);
+            }
+            if (payload.profile && typeof payload.profile === 'object') {
+              latestMergedProfile = mergeProfile(latestMergedProfile, payload.profile);
+            }
+          } catch (innerErr) {
+            // דילוג על הודעה שאינה JSON תקין
+          }
+        }
+
+        const deletedSet = new Set(allRemoteDeleted);
+        const beforeCount = state.events.length;
+        const beforeTopId = state.events[0]?.id || '';
+
+        state.deletedIds = allRemoteDeleted;
+        state.events = mergeEvents(state.events, allRemoteEvents, deletedSet);
+        state.profile = latestMergedProfile;
+        saveLocal();
+
+        render();
+        triggerAlertsOnOpen();
+
+        if (!silent) {
+          showToast(state.lang === 'en' ? 'Synced & merged from cloud ✓' : 'הנתונים סונכרנו ומוזגו בהצלחה ✓');
+        } else if (state.events.length !== beforeCount || (state.events[0]?.id || '') !== beforeTopId) {
+          // עדכון שקט שבוצעו בו שינויים חדשים מהמכשיר השני
+        }
+        return true;
+      } catch (e) {
+        if (!silent) showToast(state.lang === 'en' ? 'Connection error' : 'לא ניתן להתחבר כרגע');
+        return false;
+      }
     }
 
     async function pushToCloud() {
@@ -1173,11 +1307,19 @@
       dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse';
       status.textContent = t('syncing');
       try {
-        const topic = 'babytracker_sync_' + state.familyCode.replace(/[^a-zA-Z0-9_-]/g, '');
-        await fetch(`${SYNC_SERVER}/${topic}`, {
+        const topic = getTopicName();
+        const res = await fetch(`${SYNC_SERVER}/${topic}`, {
           method: 'POST',
-          body: JSON.stringify({ updated: Date.now(), events: state.events, profile: state.profile })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            updated: Date.now(),
+            by: state.role,
+            events: state.events.slice(0, 150),
+            deletedIds: (state.deletedIds || []).slice(-150),
+            profile: state.profile
+          })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
         status.textContent = t('synced');
       } catch (e) {
@@ -1186,51 +1328,42 @@
       }
     }
 
-    async function pullFromCloud(silent = true) {
+    /* משיכה ומיזוג לפני דחיפה כדי למנוע דריסת אירועים מהמכשיר השני */
+    async function syncWithCloud() {
+      if (isSyncing) {
+        setTimeout(syncWithCloud, 600);
+        return;
+      }
+      isSyncing = true;
       try {
-        const topic = 'babytracker_sync_' + state.familyCode.replace(/[^a-zA-Z0-9_-]/g, '');
-        const res = await fetch(`${SYNC_SERVER}/${topic}/json?poll=1&since=24h`);
-        if (!res.ok) return;
-        const text = await res.text();
-        const lines = text.trim().split('\n').filter(Boolean);
-        if (!lines.length) return;
-        const lastMsg = JSON.parse(lines[lines.length - 1]);
-        if (lastMsg && lastMsg.message) {
-          const payload = JSON.parse(lastMsg.message);
-          if (Array.isArray(payload.events)) {
-            state.events = payload.events;
-            saveLocal();
-          }
-          if (payload.profile && typeof payload.profile === 'object') {
-            state.profile = payload.profile;
-            localStorage.setItem('bt_profile', JSON.stringify(state.profile));
-          }
-          render();
-          triggerAlertsOnOpen();
-          if (!silent) showToast(state.lang === 'en' ? 'Synced from cloud ✓' : 'הנתונים עודכנו מהענן ✓');
-        }
-      } catch (e) {
-        if (!silent) showToast(state.lang === 'en' ? 'Connection error' : 'לא ניתן להתחבר כרגע');
+        await pullFromCloud(true);
+        await pushToCloud();
+      } finally {
+        isSyncing = false;
       }
     }
 
     function manualRefresh() {
-      pullFromCloud(false);
+      syncWithCloud().then(() => {
+        showToast(state.lang === 'en' ? 'Synced & merged ✓' : 'הנתונים סונכרנו ומוזגו ✓');
+      });
     }
 
     function logEvent(type, note = '') {
+      const now = Date.now();
       const ev = {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        id: makeEventId(type.slice(0, 1) + '_'),
         type,
         note,
         by: state.role,
-        ts: Date.now()
+        ts: now,
+        updatedAt: now
       };
       state.events.unshift(ev);
       saveLocal();
       render();
       showToast(`${TYPES[type].icon} ${t(type)}${note ? ' (' + note + ')' : ''}`);
-      pushToCloud();
+      syncWithCloud();
     }
 
     function openFeedNote() {
@@ -1268,9 +1401,10 @@
       const ev = state.events.find(x => x.id === editingId);
       if (ev) {
         ev.ts = new Date(val).getTime();
+        ev.updatedAt = Date.now();
         saveLocal();
         render();
-        pushToCloud();
+        syncWithCloud();
         showToast(state.lang === 'en' ? 'Updated ✓' : 'השעה עודכנה ✓');
       }
       closeModal('editModal');
@@ -1278,10 +1412,11 @@
 
     function deleteEditEvent() {
       if (!editingId) return;
+      state.deletedIds = mergeDeletedIds(state.deletedIds, [editingId]);
       state.events = state.events.filter(x => x.id !== editingId);
       saveLocal();
       render();
-      pushToCloud();
+      syncWithCloud();
       showToast(state.lang === 'en' ? 'Deleted' : 'הרישום נמחק');
       closeModal('editModal');
     }
@@ -1331,7 +1466,9 @@
       localStorage.setItem('bt_tummy_alert', state.tummyAlert);
       closeModal('settingsModal');
       render();
-      pullFromCloud(false);
+      syncWithCloud().then(() => {
+        showToast(state.lang === 'en' ? 'Saved & Synced ✓' : 'נשמר וסונכרן בהצלחה ✓');
+      });
     }
 
     function closeModal(id) {
@@ -1475,7 +1612,6 @@
         `;
       });
 
-      /* כרטיסיית BMI נוספת ברשת הסיכום */
       summaryItems.push(`
         <div onclick="openChildProfile()" class="p-3 rounded-2xl border ${cardBg} cursor-pointer active:opacity-80">
           <div class="flex items-center justify-between mb-1">
@@ -1534,9 +1670,9 @@
     applyLanguage();
     applyTheme();
     triggerAlertsOnOpen();
-    pullFromCloud(true);
+    syncWithCloud();
     setInterval(render, 1000);
-    setInterval(() => pullFromCloud(true), 15000);
+    setInterval(() => pullFromCloud(true), 10000);
   </script>
 </body>
 </html>
