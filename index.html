@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
+﻿<!DOCTYPE html>
+<html lang="he" dir="rtl" id="htmlRoot">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="סטטוס מעקב עבור אורי" />
-  <title>סטטוס מעקב עבור אורי</title>
+  <title id="docTitle">סטטוס מעקב עבור אורי</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E🍼%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E🍼%3C/text%3E%3C/svg%3E" />
@@ -17,6 +17,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    input { user-select: text; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .btn-press:active { transform: scale(0.96); }
     @keyframes vitaminFlash {
@@ -31,10 +32,11 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200" id="appBody">
 
   <div class="max-w-md mx-auto p-4 pb-20">
-    <header class="flex items-center justify-between mb-4 pt-1">
-      <div>
-        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
-          <span>🍼</span> סטטוס מעקב עבור אורי
+    <!-- כותרת עליונה -->
+    <header class="flex items-center justify-between mb-3 pt-1 gap-2">
+      <div class="min-w-0">
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-1.5 truncate">
+          <span>🍼</span> <span id="appTitleText">סטטוס מעקב עבור אורי</span>
         </h1>
         <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
@@ -43,70 +45,98 @@
           <span id="currentUserBadge" class="font-medium text-sky-400">אבא</span>
         </p>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-lg" title="מצב יום/לילה" id="themeBtn">☀️</button>
-        <button onclick="openSettings()" class="px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-sm font-medium">⚙️ הגדרות</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleLang()" class="px-2.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-sky-300" id="langBtn" title="Switch Language">EN</button>
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-base" title="מצב יום/לילה" id="themeBtn">☀️</button>
+        <button onclick="openSettings()" class="px-2.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs sm:text-sm font-medium" id="settingsBtnLabel">⚙️ הגדרות</button>
       </div>
     </header>
 
+    <!-- סרגל גישה מהירה: פרופיל הילד + דוח גדילה וייצוא לאקסל -->
+    <section class="grid grid-cols-2 gap-2 mb-4">
+      <button onclick="openChildProfile()" class="btn-press p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-sky-500/50 flex items-center justify-between text-start transition" id="profileQuickCard">
+        <div class="min-w-0">
+          <div class="text-xs text-sky-400 font-bold flex items-center gap-1">
+            <span>👶</span> <span id="profileCardTitle">הכר את הילד</span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5" id="profileQuickSummary">עדכן גיל, משקל וגובה</div>
+        </div>
+        <span class="text-slate-500 text-xs">✎</span>
+      </button>
+
+      <button onclick="openGrowthReport()" class="btn-press p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 flex items-center justify-between text-start transition" id="reportQuickCard">
+        <div class="min-w-0">
+          <div class="text-xs text-emerald-400 font-bold flex items-center gap-1">
+            <span>📊</span> <span id="reportCardTitle">דוח גדילה ואקסל</span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5" id="reportQuickSummary">יומי • שבועי • חודשי</div>
+        </div>
+        <span class="text-emerald-400 text-xs font-bold">XLS</span>
+      </button>
+    </section>
+
+    <!-- באנר התראת ויטמין -->
     <div id="vitaminAlertBanner" class="hidden vitamin-blink mb-4 p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/20 text-amber-100 items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span class="text-xl">💊</span>
-        <span>תזכורת: לא ניתן ויטמין ב-24 השעות האחרונות!</span>
+        <span id="vitaminBannerText">תזכורת: לא ניתן ויטמין ב-24 השעות האחרונות!</span>
       </div>
-      <button onclick="logEvent('vitamin')" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 btn-press">
+      <button onclick="logEvent('vitamin')" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 btn-press" id="vitaminBannerBtn">
         רשום ויטמין
       </button>
     </div>
 
+    <!-- באנר סיכום שינה אחרונה -->
     <div id="lastSleepBanner" class="hidden mb-4 p-3.5 rounded-2xl border border-amber-400/60 bg-amber-500/15 text-amber-100 items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="text-2xl">😊</span>
         <div>
-          <div class="text-xs text-amber-300 font-semibold">סה״כ זמן שינה אחרון</div>
+          <div class="text-xs text-amber-300 font-semibold" id="lastSleepBannerTitle">סה״כ זמן שינה אחרון</div>
           <div class="text-base font-bold" id="lastSleepBannerText">—</div>
         </div>
       </div>
-      <button onclick="dismissSleepBanner()" class="px-2.5 py-1 rounded-lg bg-black/30 text-xs text-amber-200">סגור</button>
+      <button onclick="dismissSleepBanner()" class="px-2.5 py-1 rounded-lg bg-black/30 text-xs text-amber-200" id="dismissSleepBtn">סגור</button>
     </div>
 
+    <!-- רשת כרטיסי סיכום (כולל BMI וזמן בטן 15 דק') -->
     <section class="grid grid-cols-2 gap-2.5 mb-5" id="summaryGrid"></section>
 
+    <!-- כפתורי פעולה ראשיים -->
     <section class="grid grid-cols-2 gap-3 mb-6">
       <div class="relative">
         <button onclick="logFeedWithAutoWake('120 מ״ל')" class="btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-950/40 flex flex-col items-center justify-center gap-0.5 transition">
           <span class="text-3xl">🍼</span>
-          <span class="font-bold text-lg">אוכל</span>
-          <span class="text-xs text-sky-100/90 font-medium">120 מ״ל</span>
+          <span class="font-bold text-lg" id="btnFeedLabel">אוכל</span>
+          <span class="text-xs text-sky-100/90 font-medium" id="btnFeedSub">120 מ״ל</span>
         </button>
-        <button onclick="openFeedNote()" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 text-white text-xs font-medium backdrop-blur-sm">
+        <button onclick="openFeedNote()" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 text-white text-xs font-medium backdrop-blur-sm" id="btnFeedCustom">
           + פרט
         </button>
       </div>
 
       <button onclick="logEvent('poop')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-lg shadow-orange-950/40 flex flex-col items-center justify-center gap-1 transition">
         <span class="text-3xl">💩</span>
-        <span class="font-bold text-lg">קקי</span>
+        <span class="font-bold text-lg" id="btnPoopLabel">קקי</span>
       </button>
 
       <button onclick="logEvent('pee')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-950/40 flex flex-col items-center justify-center gap-1 transition">
         <span class="text-3xl">💧</span>
-        <span class="font-bold text-lg">פיפי</span>
+        <span class="font-bold text-lg" id="btnPeeLabel">פיפי</span>
       </button>
 
       <button id="vitaminBtn" onclick="logEvent('vitamin')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg shadow-indigo-950/40 flex flex-col items-center justify-center gap-1 transition">
         <span class="text-3xl">💊</span>
-        <span class="font-bold text-lg">ויטמין</span>
+        <span class="font-bold text-lg" id="btnVitaminLabel">ויטמין</span>
       </button>
 
       <button onclick="logEvent('sleep')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg shadow-violet-950/40 flex flex-col items-center justify-center gap-1 transition">
         <span class="text-3xl">😴</span>
-        <span class="font-bold text-lg">נרדם</span>
+        <span class="font-bold text-lg" id="btnSleepLabel">נרדם</span>
       </button>
 
       <button onclick="logWakeUp()" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white shadow-lg shadow-amber-950/40 flex flex-col items-center justify-center gap-0.5 transition">
         <span class="text-3xl">😊</span>
-        <span class="font-bold text-lg">התעורר</span>
+        <span class="font-bold text-lg" id="btnWakeLabel">התעורר</span>
         <span class="text-xs text-amber-100 font-medium" id="wakeSubText">חשב זמן שינה</span>
       </button>
 
@@ -118,136 +148,523 @@
 
       <button onclick="logEvent('bath')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-lg shadow-cyan-950/40 flex flex-col items-center justify-center gap-1 transition">
         <span class="text-3xl">🛁</span>
-        <span class="font-bold text-lg">זמן מקלחת</span>
+        <span class="font-bold text-lg" id="btnBathLabel">זמן מקלחת</span>
       </button>
     </section>
 
+    <!-- היסטוריית פעילות -->
     <section>
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">היסטוריית פעילות (לחיצה לעריכה)</h2>
-        <button onclick="manualRefresh()" class="text-xs text-sky-400 hover:underline">רענן עכשיו ↻</button>
+        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider" id="historyHeader">היסטוריית פעילות (לחיצה לעריכה)</h2>
+        <button onclick="manualRefresh()" class="text-xs text-sky-400 hover:underline" id="refreshBtn">רענן עכשיו ↻</button>
       </div>
       <div id="historyList" class="space-y-2"></div>
     </section>
   </div>
 
-  <!-- חלון קופץ להתראת ויטמין בפתיחת האפליקציה -->
-  <div id="vitaminPopupModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl w-full max-w-sm p-5 text-center shadow-2xl">
-      <div class="text-4xl mb-2">💊</div>
-      <h3 class="text-lg font-bold text-amber-300 mb-1">תזכורת ויטמין לאורי</h3>
-      <p class="text-sm text-slate-300 mb-4">עברו מעל 24 שעות מאז הפעם האחרונה שנרשם ויטמין.</p>
+  <!-- חלון קופץ: התראת זמן בטן (פחות מ-15 דקות ב-24 שעות) -->
+  <div id="tummyAlertPopupModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border-2 border-rose-500 rounded-2xl w-full max-w-sm p-5 text-center shadow-2xl">
+      <div class="text-5xl mb-2">😢</div>
+      <h3 class="text-lg font-bold text-rose-300 mb-1" id="tummyPopupTitle">חסר זמן בטן!</h3>
+      <p class="text-sm text-slate-300 mb-4" id="tummyPopupBody">ב-24 השעות האחרונות בוצעו פחות מ-15 דקות זמן בטן.</p>
       <div class="flex gap-2">
-        <button onclick="confirmVitaminFromPopup()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm btn-press">
-          נתתי ויטמין עכשיו ✓
+        <button onclick="startTummyFromPopup()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm btn-press" id="tummyPopupStartBtn">
+          התחל זמן בטן עכשיו 👶
         </button>
-        <button onclick="closeModal('vitaminPopupModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">
+        <button onclick="closeModal('tummyAlertPopupModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm" id="tummyPopupLaterBtn">
           אחר כך
         </button>
       </div>
     </div>
   </div>
 
+  <!-- חלון קופץ: התראת ויטמין -->
+  <div id="vitaminPopupModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl w-full max-w-sm p-5 text-center shadow-2xl">
+      <div class="text-4xl mb-2">💊</div>
+      <h3 class="text-lg font-bold text-amber-300 mb-1" id="vitPopupTitle">תזכורת ויטמין לאורי</h3>
+      <p class="text-sm text-slate-300 mb-4" id="vitPopupBody">עברו מעל 24 שעות מאז הפעם האחרונה שנרשם ויטמין.</p>
+      <div class="flex gap-2">
+        <button onclick="confirmVitaminFromPopup()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm btn-press" id="vitPopupConfirmBtn">
+          נתתי ויטמין עכשיו ✓
+        </button>
+        <button onclick="closeModal('vitaminPopupModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm" id="vitPopupLaterBtn">
+          אחר כך
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודאל הכר את הילד (פרופיל גיל, משקל, גובה + BMI) -->
+  <div id="childProfileModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 my-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold flex items-center gap-2"><span>👶</span> <span id="profModalTitle">הכר את הילד - אורי</span></h3>
+        <button onclick="closeModal('childProfileModal')" class="text-slate-400 text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1" id="profBirthLabel">תאריך לידה (לחישוב גיל אוטומטי)</label>
+          <input id="childBirthInput" type="date" onchange="updateProfilePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" id="profWeightLabel">משקל נוכחי (ק״ג)</label>
+            <input id="childWeightInput" type="number" step="0.01" min="0.5" max="40" placeholder="לדוגמה: 6.4" oninput="updateProfilePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" id="profHeightLabel">גובה / אורך (ס״מ)</label>
+            <input id="childHeightInput" type="number" step="0.1" min="30" max="150" placeholder="לדוגמה: 62" oninput="updateProfilePreview()" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400" id="profAgePreviewLabel">גיל מחושב</div>
+            <div class="text-sm font-bold text-sky-300" id="profAgePreview">—</div>
+          </div>
+          <div class="text-end">
+            <div class="text-xs text-slate-400">⚖️ BMI</div>
+            <div class="text-base font-bold text-emerald-400" id="profBmiPreview">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <button onclick="saveChildProfile()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white text-sm" id="profSaveBtn">שמור מדדים וסנכרן</button>
+        <button onclick="closeModal('childProfileModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm" id="profCloseBtn">סגור</button>
+      </div>
+
+      <div>
+        <div class="text-xs font-semibold text-slate-400 mb-2" id="profHistoryTitle">היסטוריית מדידות גדילה</div>
+        <div id="growthLogsList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודאל דוח סיכום גדילה (יומי, שבועי, חודשי) + ייצוא לאקסל -->
+  <div id="growthReportModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 my-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold flex items-center gap-2"><span>📊</span> <span id="repModalTitle">דוח סיכום גדילה ופעילות</span></h3>
+        <button onclick="closeModal('growthReportModal')" class="text-slate-400 text-sm">✕</button>
+      </div>
+
+      <!-- לשוניות תקופה: יומי / שבועי / חודשי -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-800 mb-4">
+        <button onclick="setReportTab('daily')" id="repTabDaily" class="py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white">יומי (24 ש׳)</button>
+        <button onclick="setReportTab('weekly')" id="repTabWeekly" class="py-1.5 rounded-lg text-xs font-bold text-slate-400">שבועי (7 ימים)</button>
+        <button onclick="setReportTab('monthly')" id="repTabMonthly" class="py-1.5 rounded-lg text-xs font-bold text-slate-400">חודשי (30 יום)</button>
+      </div>
+
+      <!-- כרטיס מצב גדילה ו-BMI -->
+      <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-3 grid grid-cols-3 gap-2 text-center" id="repGrowthHeader"></div>
+
+      <!-- טבלת סיכום פעילות לתקופה הנבחרת -->
+      <div id="repStatsGrid" class="grid grid-cols-2 gap-2 mb-4"></div>
+
+      <div class="flex gap-2">
+        <button onclick="exportReportToExcel()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white text-sm flex items-center justify-center gap-1.5 btn-press" id="repExportBtn">
+          <span>📥</span> <span id="repExportText">הורד דוח לאקסל (CSV)</span>
+        </button>
+        <button onclick="closeModal('growthReportModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm" id="repCloseBtn">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודאל פרטי האכלה -->
   <div id="feedModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
-      <h3 class="text-lg font-bold mb-3">פרטי האכלה 🍼</h3>
+      <h3 class="text-lg font-bold mb-3" id="feedModalTitle">פרטי האכלה 🍼</h3>
       <div class="grid grid-cols-3 gap-2 mb-3">
         <button onclick="selectFeedPreset('60 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">60 מ״ל</button>
         <button onclick="selectFeedPreset('90 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">90 מ״ל</button>
         <button onclick="selectFeedPreset('120 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">120 מ״ל</button>
         <button onclick="selectFeedPreset('150 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">150 מ״ל</button>
-        <button onclick="selectFeedPreset('הנקה ימין')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">הנקה ימין</button>
-        <button onclick="selectFeedPreset('הנקה שמאל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">הנקה שמאל</button>
+        <button onclick="selectFeedPreset('הנקה ימין')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm" id="presetRightBreast">הנקה ימין</button>
+        <button onclick="selectFeedPreset('הנקה שמאל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm" id="presetLeftBreast">הנקה שמאל</button>
       </div>
       <input id="feedCustomInput" type="text" placeholder="או הקלד כמות / הערה..." class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white mb-4 focus:outline-none focus:border-sky-500" />
       <div class="flex gap-2">
-        <button onclick="confirmFeedNote()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white">שמור</button>
-        <button onclick="closeModal('feedModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300">ביטול</button>
+        <button onclick="confirmFeedNote()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white" id="feedSaveBtn">שמור</button>
+        <button onclick="closeModal('feedModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300" id="feedCancelBtn">ביטול</button>
       </div>
     </div>
   </div>
 
+  <!-- מודאל עריכת אירוע -->
   <div id="editModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
       <h3 class="text-lg font-bold mb-1" id="editModalTitle">עריכת רישום</h3>
-      <p class="text-xs text-slate-400 mb-4">עדכון שעה או מחיקת רישום שגוי</p>
-      <label class="block text-xs text-slate-400 mb-1">שעה ותאריך</label>
+      <p class="text-xs text-slate-400 mb-4" id="editModalSub">עדכון שעה או מחיקת רישום שגוי</p>
+      <label class="block text-xs text-slate-400 mb-1" id="editTimeLabel">שעה ותאריך</label>
       <input id="editTimeInput" type="datetime-local" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white mb-4" />
       <div class="flex gap-2">
-        <button onclick="saveEditEvent()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white">עדכן</button>
-        <button onclick="deleteEditEvent()" class="px-4 py-2.5 rounded-xl bg-rose-600/90 font-bold text-white">מחק</button>
-        <button onclick="closeModal('editModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300">סגור</button>
+        <button onclick="saveEditEvent()" class="flex-1 py-2.5 rounded-xl bg-sky-600 font-bold text-white" id="editSaveBtn">עדכן</button>
+        <button onclick="deleteEditEvent()" class="px-4 py-2.5 rounded-xl bg-rose-600/90 font-bold text-white" id="editDeleteBtn">מחק</button>
+        <button onclick="closeModal('editModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300" id="editCloseBtn">סגור</button>
       </div>
     </div>
   </div>
 
+  <!-- מודאל הגדרות -->
   <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
-      <h3 class="text-lg font-bold mb-3">הגדרות וסנכרון זוגי ⚙️</h3>
+      <h3 class="text-lg font-bold mb-3" id="setModalTitle">הגדרות וסנכרון זוגי ⚙️</h3>
 
-      <label class="block text-xs text-slate-400 mb-1.5">מי מתעד במכשיר הזה?</label>
+      <label class="block text-xs text-slate-400 mb-1.5" id="setRoleLabel">מי מתעד במכשיר הזה?</label>
       <div class="grid grid-cols-2 gap-2 mb-4">
         <button id="roleDadBtn" onclick="setRole('אבא')" class="py-2 rounded-xl border font-bold text-sm">👨 אבא</button>
         <button id="roleMomBtn" onclick="setRole('אמא')" class="py-2 rounded-xl border font-bold text-sm">👩 אמא</button>
       </div>
 
-      <label class="block text-xs text-slate-400 mb-1">קוד משפחה משותף (לסנכרון בין המכשירים)</label>
-      <p class="text-xs text-slate-400 mb-2">הזינו את אותו הקוד בדיוק בשני הטלפונים:</p>
+      <label class="block text-xs text-slate-400 mb-1" id="setCodeLabel">קוד משפחה משותף (לסנכרון בין המכשירים)</label>
+      <p class="text-xs text-slate-400 mb-2" id="setCodeSub">הזינו את אותו הקוד בדיוק בשני הטלפונים:</p>
       <div class="flex gap-2 mb-4">
         <input id="familyCodeInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-center uppercase tracking-wider" />
-        <button onclick="copyFamilyCode()" class="px-3 py-2 rounded-xl bg-slate-700 text-xs font-medium">העתק</button>
+        <button onclick="copyFamilyCode()" class="px-3 py-2 rounded-xl bg-slate-700 text-xs font-medium" id="setCopyBtn">העתק</button>
       </div>
 
-      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-4">
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-3">
         <div>
-          <div class="text-sm font-semibold">התראת ויטמין (24 שעות) 💊</div>
-          <div class="text-xs text-slate-400">הודעה קופצת, צפצוף והבהוב אם לא נלחץ</div>
+          <div class="text-sm font-semibold" id="setVitTitle">התראת ויטמין (24 שעות) 💊</div>
+          <div class="text-xs text-slate-400" id="setVitSub">הודעה קופצת, צפצוף והבהוב אם לא נלחץ</div>
         </div>
         <input id="vitaminAlertToggle" type="checkbox" class="w-5 h-5 accent-amber-500 cursor-pointer" />
       </div>
 
-      <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-white mb-2">שמור וסנכרן</button>
-      <button onclick="closeModal('settingsModal')" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">סגור</button>
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-4">
+        <div>
+          <div class="text-sm font-semibold" id="setTummyTitle">התראת זמן בטן (15 דק׳ / 24 ש׳) 😢</div>
+          <div class="text-xs text-slate-400" id="setTummySub">הודעה קופצת אם לא הושגו 15 דקות</div>
+        </div>
+        <input id="tummyAlertToggle" type="checkbox" class="w-5 h-5 accent-rose-500 cursor-pointer" />
+      </div>
+
+      <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-white mb-2" id="setSaveBtn">שמור וסנכרן</button>
+      <button onclick="closeModal('settingsModal')" class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm" id="setCloseBtn">סגור</button>
     </div>
   </div>
 
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
+    const I18N = {
+      he: {
+        appTitle: 'סטטוס מעקב עבור אורי',
+        langSwitch: 'EN',
+        settings: '⚙️ הגדרות',
+        synced: 'מחובר ומסונכרן',
+        syncing: 'מסנכרן...',
+        localOnly: 'שמור מקומית',
+        dad: 'אבא',
+        mom: 'אמא',
+        knowChild: 'הכר את הילד',
+        knowChildSub: 'עדכן גיל, משקל וגובה',
+        growthReport: 'דוח גדילה ואקסל',
+        growthReportSub: 'יומי • שבועי • חודשי',
+        vitBanner: 'תזכורת: לא ניתן ויטמין ב-24 השעות האחרונות!',
+        vitBannerBtn: 'רשום ויטמין',
+        lastSleepTitle: 'סה״כ זמן שינה אחרון',
+        close: 'סגור',
+        feed: 'אוכל',
+        feedCustom: '+ פרט',
+        poop: 'קקי',
+        pee: 'פיפי',
+        vitamin: 'ויטמין',
+        sleep: 'נרדם',
+        wake: 'התעורר',
+        wakeCalc: 'חשב זמן שינה',
+        tummy: 'זמן בטן',
+        tummyStart: 'התחל טיימר',
+        bath: 'זמן מקלחת',
+        bmi: 'מדד BMI',
+        today: 'היום',
+        noRecord: 'אין רישום',
+        lastBadge: 'אחרונה',
+        by: 'ע״י',
+        historyTitle: 'היסטוריית פעילות (לחיצה לעריכה)',
+        refreshNow: 'רענן עכשיו ↻',
+        emptyHistory: 'עדיין אין פעילות מתועדת. לחצו על אחד הכפתורים למעלה!',
+        tummyPopupTitle: 'חסר זמן בטן! (יעד: 15 דק׳ ב-24 ש׳)',
+        tummyPopupStart: 'התחל זמן בטן עכשיו 👶',
+        later: 'אחר כך',
+        vitPopupTitle: 'תזכורת ויטמין לאורי',
+        vitPopupBody: 'עברו מעל 24 שעות מאז הפעם האחרונה שנרשם ויטמין.',
+        vitPopupConfirm: 'נתתי ויטמין עכשיו ✓',
+        profModalTitle: 'הכר את הילד - אורי',
+        profBirth: 'תאריך לידה (לחישוב גיל אוטומטי)',
+        profWeight: 'משקל נוכחי (ק״ג)',
+        profHeight: 'גובה / אורך (ס״מ)',
+        profAgeLabel: 'גיל מחושב',
+        profSave: 'שמור מדדים וסנכרן',
+        profHist: 'היסטוריית מדידות גדילה',
+        repModalTitle: 'דוח סיכום גדילה ופעילות',
+        repDaily: 'יומי (24 ש׳)',
+        repWeekly: 'שבועי (7 ימים)',
+        repMonthly: 'חודשי (30 יום)',
+        repExport: 'הורד דוח לאקסל (CSV)',
+        feedModalTitle: 'פרטי האכלה 🍼',
+        feedPlaceholder: 'או הקלד כמות / הערה...',
+        save: 'שמור',
+        cancel: 'ביטול',
+        update: 'עדכן',
+        delete: 'מחק',
+        editSub: 'עדכון שעה או מחיקת רישום שגוי',
+        editTime: 'שעה ותאריך',
+        setTitle: 'הגדרות וסנכרון זוגי ⚙️',
+        setRole: 'מי מתעד במכשיר הזה?',
+        setCode: 'קוד משפחה משותף (לסנכרון בין המכשירים)',
+        setCodeSub: 'הזינו את אותו הקוד בדיוק בשני הטלפונים:',
+        copy: 'העתק',
+        setVitTitle: 'התראת ויטמין (24 שעות) 💊',
+        setVitSub: 'הודעה קופצת, צפצוף והבהוב אם לא נלחץ',
+        setTummyTitle: 'התראת זמן בטן (15 דק׳ / 24 ש׳) 😢',
+        setTummySub: 'הודעה קופצת אם לא הושגו 15 דקות',
+        saveSync: 'שמור וסנכרן'
+      },
+      en: {
+        appTitle: 'Tracking Status for Ori',
+        langSwitch: 'עב',
+        settings: '⚙️ Settings',
+        synced: 'Connected & Synced',
+        syncing: 'Syncing...',
+        localOnly: 'Saved Locally',
+        dad: 'Dad',
+        mom: 'Mom',
+        knowChild: 'Child Profile',
+        knowChildSub: 'Update age, weight & height',
+        growthReport: 'Growth Report & Excel',
+        growthReportSub: 'Daily • Weekly • Monthly',
+        vitBanner: 'Reminder: Vitamin not given in the last 24h!',
+        vitBannerBtn: 'Log Vitamin',
+        lastSleepTitle: 'Last Sleep Duration',
+        close: 'Close',
+        feed: 'Feed',
+        feedCustom: '+ Note',
+        poop: 'Poop',
+        pee: 'Pee',
+        vitamin: 'Vitamin',
+        sleep: 'Fell Asleep',
+        wake: 'Woke Up',
+        wakeCalc: 'Calc sleep time',
+        tummy: 'Tummy Time',
+        tummyStart: 'Start timer',
+        bath: 'Bath Time',
+        bmi: 'BMI Index',
+        today: 'Today',
+        noRecord: 'No record',
+        lastBadge: 'Latest',
+        by: 'by',
+        historyTitle: 'Activity History (Tap to edit)',
+        refreshNow: 'Refresh ↻',
+        emptyHistory: 'No activity logged yet. Tap any button above!',
+        tummyPopupTitle: 'Tummy Time Goal Missing! (15 min / 24h)',
+        tummyPopupStart: 'Start Tummy Time 👶',
+        later: 'Later',
+        vitPopupTitle: 'Vitamin Reminder for Ori',
+        vitPopupBody: 'Over 24 hours passed since the last vitamin dose.',
+        vitPopupConfirm: 'Gave Vitamin Now ✓',
+        profModalTitle: 'Child Profile - Ori',
+        profBirth: 'Birth Date (Auto-calculates age)',
+        profWeight: 'Current Weight (kg)',
+        profHeight: 'Height / Length (cm)',
+        profAgeLabel: 'Calculated Age',
+        profSave: 'Save & Sync',
+        profHist: 'Growth Measurements History',
+        repModalTitle: 'Growth & Activity Summary Report',
+        repDaily: 'Daily (24h)',
+        repWeekly: 'Weekly (7d)',
+        repMonthly: 'Monthly (30d)',
+        repExport: 'Download Excel Report (CSV)',
+        feedModalTitle: 'Feeding Details 🍼',
+        feedPlaceholder: 'Or type amount / note...',
+        save: 'Save',
+        cancel: 'Cancel',
+        update: 'Update',
+        delete: 'Delete',
+        editSub: 'Update time or delete entry',
+        editTime: 'Date & Time',
+        setTitle: 'Settings & Couple Sync ⚙️',
+        setRole: 'Who is logging on this device?',
+        setCode: 'Shared Family Code (Device Sync)',
+        setCodeSub: 'Enter the exact same code on both phones:',
+        copy: 'Copy',
+        setVitTitle: 'Vitamin Alert (24 Hours) 💊',
+        setVitSub: 'Popup, beep & flash if not logged',
+        setTummyTitle: 'Tummy Time Alert (15 min / 24h) 😢',
+        setTummySub: 'Popup alert if under 15 minutes',
+        saveSync: 'Save & Sync'
+      }
+    };
+
     const TYPES = {
-      feed:    { label: 'אוכל',       icon: '🍼', color: 'text-sky-400' },
-      poop:    { label: 'קקי',        icon: '💩', color: 'text-amber-400' },
-      pee:     { label: 'פיפי',       icon: '💧', color: 'text-teal-400' },
-      vitamin: { label: 'ויטמין',     icon: '💊', color: 'text-purple-400' },
-      sleep:   { label: 'נרדם',       icon: '😴', color: 'text-indigo-400' },
-      wake:    { label: 'התעורר',     icon: '😊', color: 'text-amber-300' },
-      tummy:   { label: 'זמן בטן',   icon: '👶', color: 'text-rose-400' },
-      bath:    { label: 'זמן מקלחת', icon: '🛁', color: 'text-cyan-400' }
+      feed:    { icon: '🍼', color: 'text-sky-400' },
+      poop:    { icon: '💩', color: 'text-amber-400' },
+      pee:     { icon: '💧', color: 'text-teal-400' },
+      vitamin: { icon: '💊', color: 'text-purple-400' },
+      sleep:   { icon: '😴', color: 'text-indigo-400' },
+      wake:    { icon: '😊', color: 'text-amber-300' },
+      tummy:   { icon: '👶', color: 'text-rose-400' },
+      bath:    { icon: '🛁', color: 'text-cyan-400' }
     };
 
     const SYNC_SERVER = 'https://ntfy.sh';
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const TUMMY_GOAL_SECONDS = 15 * 60; // 15 דקות בתוך 24 שעות
 
     let state = {
       events: JSON.parse(localStorage.getItem('bt_events') || '[]'),
       role: localStorage.getItem('bt_role') || 'אבא',
       familyCode: localStorage.getItem('bt_family') || ('BABY-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
       dark: localStorage.getItem('bt_dark') !== 'false',
+      lang: localStorage.getItem('bt_lang') || 'he',
       vitaminAlert: localStorage.getItem('bt_vitamin_alert') !== 'false',
-      tummyStartTs: Number(localStorage.getItem('bt_tummy_start') || '0') || null
+      tummyAlert: localStorage.getItem('bt_tummy_alert') !== 'false',
+      tummyStartTs: Number(localStorage.getItem('bt_tummy_start') || '0') || null,
+      profile: JSON.parse(localStorage.getItem('bt_profile') || '{"birthDate":"","weightKg":"","heightCm":"","logs":[]}')
     };
 
     localStorage.setItem('bt_family', state.familyCode);
     let editingId = null;
     let beepedThisOpen = false;
-    let poppedThisOpen = false;
+    let vitPoppedThisOpen = false;
+    let tummyPoppedThisOpen = false;
+    let activeReportPeriod = 'daily';
     let audioCtx = null;
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.he[key] || key;
+    }
+
+    function calculateBMI(weightKg, heightCm) {
+      const w = parseFloat(weightKg);
+      const hCm = parseFloat(heightCm);
+      if (!w || !hCm || w <= 0 || hCm <= 0) return null;
+      const hM = hCm / 100;
+      return (w / (hM * hM)).toFixed(1);
+    }
+
+    function calculateAgeText(birthDateStr) {
+      if (!birthDateStr) return state.lang === 'he' ? 'לא הוזן תאריך לידה' : 'Birth date not set';
+      const birth = new Date(birthDateStr);
+      const now = new Date();
+      if (isNaN(birth.getTime()) || birth > now) return '—';
+
+      const diffDays = Math.floor((now - birth) / (1000 * 60 * 60 * 24));
+      const months = Math.floor(diffDays / 30.4375);
+      const remDays = Math.floor(diffDays % 30.4375);
+
+      if (state.lang === 'he') {
+        if (months < 1) return `${diffDays} ימים`;
+        return `${months} חודשים${remDays > 0 ? ` ו-${remDays} ימים` : ''}`;
+      } else {
+        if (months < 1) return `${diffDays} days`;
+        return `${months} mos${remDays > 0 ? `, ${remDays}d` : ''}`;
+      }
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'he' ? 'en' : 'he';
+      localStorage.setItem('bt_lang', state.lang);
+      applyLanguage();
+      render();
+    }
+
+    function applyLanguage() {
+      const isHe = state.lang === 'he';
+      const htmlEl = document.getElementById('htmlRoot');
+      htmlEl.lang = state.lang;
+      htmlEl.dir = isHe ? 'rtl' : 'ltr';
+
+      document.getElementById('docTitle').textContent = t('appTitle');
+      document.getElementById('appTitleText').textContent = t('appTitle');
+      document.getElementById('langBtn').textContent = t('langSwitch');
+      document.getElementById('settingsBtnLabel').textContent = t('settings');
+      document.getElementById('profileCardTitle').textContent = t('knowChild');
+      document.getElementById('reportCardTitle').textContent = t('growthReport');
+      document.getElementById('reportQuickSummary').textContent = t('growthReportSub');
+      document.getElementById('vitaminBannerText').textContent = t('vitBanner');
+      document.getElementById('vitaminBannerBtn').textContent = t('vitBannerBtn');
+      document.getElementById('lastSleepBannerTitle').textContent = t('lastSleepTitle');
+      document.getElementById('dismissSleepBtn').textContent = t('close');
+
+      document.getElementById('btnFeedLabel').textContent = t('feed');
+      document.getElementById('btnFeedSub').textContent = isHe ? '120 מ״ל' : '120 ml';
+      document.getElementById('btnFeedCustom').textContent = t('feedCustom');
+      document.getElementById('btnPoopLabel').textContent = t('poop');
+      document.getElementById('btnPeeLabel').textContent = t('pee');
+      document.getElementById('btnVitaminLabel').textContent = t('vitamin');
+      document.getElementById('btnSleepLabel').textContent = t('sleep');
+      document.getElementById('btnWakeLabel').textContent = t('wake');
+      document.getElementById('tummyLabel').textContent = t('tummy');
+      document.getElementById('btnBathLabel').textContent = t('bath');
+
+      document.getElementById('historyHeader').textContent = t('historyTitle');
+      document.getElementById('refreshBtn').textContent = t('refreshNow');
+
+      document.getElementById('tummyPopupTitle').textContent = t('tummyPopupTitle');
+      document.getElementById('tummyPopupStartBtn').textContent = t('tummyPopupStart');
+      document.getElementById('tummyPopupLaterBtn').textContent = t('later');
+
+      document.getElementById('vitPopupTitle').textContent = t('vitPopupTitle');
+      document.getElementById('vitPopupBody').textContent = t('vitPopupBody');
+      document.getElementById('vitPopupConfirmBtn').textContent = t('vitPopupConfirm');
+      document.getElementById('vitPopupLaterBtn').textContent = t('later');
+
+      document.getElementById('profModalTitle').textContent = t('profModalTitle');
+      document.getElementById('profBirthLabel').textContent = t('profBirth');
+      document.getElementById('profWeightLabel').textContent = t('profWeight');
+      document.getElementById('profHeightLabel').textContent = t('profHeight');
+      document.getElementById('profAgePreviewLabel').textContent = t('profAgeLabel');
+      document.getElementById('profSaveBtn').textContent = t('profSave');
+      document.getElementById('profCloseBtn').textContent = t('close');
+      document.getElementById('profHistoryTitle').textContent = t('profHist');
+
+      document.getElementById('repModalTitle').textContent = t('repModalTitle');
+      document.getElementById('repTabDaily').textContent = t('repDaily');
+      document.getElementById('repTabWeekly').textContent = t('repWeekly');
+      document.getElementById('repTabMonthly').textContent = t('repMonthly');
+      document.getElementById('repExportText').textContent = t('repExport');
+      document.getElementById('repCloseBtn').textContent = t('close');
+
+      document.getElementById('feedModalTitle').textContent = t('feedModalTitle');
+      document.getElementById('feedCustomInput').placeholder = t('feedPlaceholder');
+      document.getElementById('feedSaveBtn').textContent = t('save');
+      document.getElementById('feedCancelBtn').textContent = t('cancel');
+
+      document.getElementById('editModalSub').textContent = t('editSub');
+      document.getElementById('editTimeLabel').textContent = t('editTime');
+      document.getElementById('editSaveBtn').textContent = t('update');
+      document.getElementById('editDeleteBtn').textContent = t('delete');
+      document.getElementById('editCloseBtn').textContent = t('close');
+
+      document.getElementById('setModalTitle').textContent = t('setTitle');
+      document.getElementById('setRoleLabel').textContent = t('setRole');
+      document.getElementById('setCodeLabel').textContent = t('setCode');
+      document.getElementById('setCodeSub').textContent = t('setCodeSub');
+      document.getElementById('setCopyBtn').textContent = t('copy');
+      document.getElementById('setVitTitle').textContent = t('setVitTitle');
+      document.getElementById('setVitSub').textContent = t('setVitSub');
+      document.getElementById('setTummyTitle').textContent = t('setTummyTitle');
+      document.getElementById('setTummySub').textContent = t('setTummySub');
+      document.getElementById('setSaveBtn').textContent = t('saveSync');
+      document.getElementById('setCloseBtn').textContent = t('close');
+    }
 
     function formatDuration(totalSec) {
       const sec = Math.max(0, Math.floor(totalSec));
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
       const s = sec % 60;
+      if (state.lang === 'en') {
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return `${m}m ${s}s`;
+        return `${s}s`;
+      }
       if (h > 0) return `${h} ש׳ ${m} דק׳`;
       if (m > 0) return `${m} דק׳ ${s} שנ׳`;
       return `${s} שנ׳`;
@@ -257,6 +674,12 @@
       const sec = Math.max(0, Math.floor(totalSec));
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
+      if (state.lang === 'en') {
+        if (h > 0 && m > 0) return `${h}h ${m}m`;
+        if (h > 0) return `${h}h`;
+        if (m > 0) return `${m}m`;
+        return `${sec}s`;
+      }
       if (h > 0 && m > 0) return `${h} ש׳ ו-${m} דק׳`;
       if (h > 0) return `${h} שעות`;
       if (m > 0) return `${m} דק׳`;
@@ -284,8 +707,10 @@
 
       const sleepSec = Math.max(1, Math.floor((nowTs - openSleep.ts) / 1000));
       const formatted = formatSleepDuration(sleepSec);
-      const note = `ישן ${formatted}`;
-      const bannerMsg = `ישן סה״כ ${formatted} (מ-${formatTime(openSleep.ts)} עד ${formatTime(nowTs)})`;
+      const note = state.lang === 'en' ? `Slept ${formatted}` : `ישן ${formatted}`;
+      const bannerMsg = state.lang === 'en'
+        ? `Total sleep: ${formatted} (${formatTime(openSleep.ts)} - ${formatTime(nowTs)})`
+        : `ישן סה״כ ${formatted} (מ-${formatTime(openSleep.ts)} עד ${formatTime(nowTs)})`;
 
       const wakeEv = {
         id: nowTs.toString(36) + Math.random().toString(36).slice(2, 5),
@@ -316,7 +741,7 @@
         const ev = {
           id: now.toString(36) + Math.random().toString(36).slice(2, 5),
           type: 'wake',
-          note: 'ללא שעת הירדמות קודמת',
+          note: state.lang === 'en' ? 'No prior sleep logged' : 'ללא שעת הירדמות קודמת',
           sleepDurationSec: 0,
           by: state.role,
           ts: now
@@ -324,14 +749,14 @@
         state.events.unshift(ev);
         const banner = document.getElementById('lastSleepBanner');
         const bannerText = document.getElementById('lastSleepBannerText');
-        bannerText.textContent = 'לא נמצאה לחיצה קודמת על "נרדם"';
+        bannerText.textContent = state.lang === 'en' ? 'No prior "Fell Asleep" found' : 'לא נמצאה לחיצה קודמת על "נרדם"';
         banner.classList.remove('hidden');
         banner.classList.add('flex');
       }
 
       saveLocal();
       render();
-      showToast(created ? `😊 התעורר! ${created.note}` : '😊 נרשם: התעורר');
+      showToast(created ? `😊 ${t('wake')}! ${created.note}` : `😊 ${t('wake')}`);
       pushToCloud();
     }
 
@@ -351,9 +776,9 @@
       render();
 
       if (autoWake) {
-        showToast(`🍼 אוכל (${note}) + 😊 התעורר (${autoWake.note})`);
+        showToast(`🍼 ${t('feed')} (${note}) + 😊 ${t('wake')} (${autoWake.note})`);
       } else {
-        showToast(`🍼 נרשם: אוכל (${note})`);
+        showToast(`🍼 ${t('feed')} (${note})`);
       }
       pushToCloud();
     }
@@ -376,6 +801,14 @@
       return Math.max(0, Math.floor((Date.now() - state.tummyStartTs) / 1000));
     }
 
+    function getLast24hTummySeconds() {
+      const cutoff = Date.now() - TWENTY_FOUR_HOURS_MS;
+      const savedSec = state.events
+        .filter(e => e.type === 'tummy' && e.ts >= cutoff)
+        .reduce((sum, e) => sum + (Number(e.durationSec) || 0), 0);
+      return savedSec + getActiveTummySeconds();
+    }
+
     function getTodayTummySeconds() {
       const todayStr = new Date().toDateString();
       const savedSec = state.events
@@ -388,7 +821,7 @@
       if (!state.tummyStartTs) {
         state.tummyStartTs = Date.now();
         localStorage.setItem('bt_tummy_start', String(state.tummyStartTs));
-        showToast('👶 טיימר זמן בטן התחיל');
+        showToast(state.lang === 'en' ? '👶 Tummy time started' : '👶 טיימר זמן בטן התחיל');
         render();
       } else {
         const elapsedSec = Math.max(1, Math.floor((Date.now() - state.tummyStartTs) / 1000));
@@ -407,9 +840,18 @@
         state.events.unshift(ev);
         saveLocal();
         render();
-        showToast(`👶 זמן בטן נשמר: ${label}`);
+        showToast(`👶 ${t('tummy')}: ${label}`);
         pushToCloud();
       }
+    }
+
+    function shouldAlertTummy() {
+      return state.tummyAlert && !state.tummyStartTs && getLast24hTummySeconds() < TUMMY_GOAL_SECONDS;
+    }
+
+    function startTummyFromPopup() {
+      closeModal('tummyAlertPopupModal');
+      if (!state.tummyStartTs) toggleTummyTimer();
     }
 
     function hasVitaminInLast24h() {
@@ -426,9 +868,7 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return false;
         if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         if (audioCtx.state !== 'running') return false;
 
         const now = audioCtx.currentTime;
@@ -451,25 +891,42 @@
       }
     }
 
-    function triggerVitaminAlertOnOpen() {
-      if (!shouldAlertVitamin()) {
+    function triggerAlertsOnOpen() {
+      if (shouldAlertVitamin()) {
+        if (!vitPoppedThisOpen) {
+          vitPoppedThisOpen = true;
+          const modal = document.getElementById('vitaminPopupModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        if (!beepedThisOpen && playBeep()) {
+          beepedThisOpen = true;
+        }
+      } else {
         closeModal('vitaminPopupModal');
-        return;
       }
-      if (!poppedThisOpen) {
-        poppedThisOpen = true;
-        const modal = document.getElementById('vitaminPopupModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-      if (!beepedThisOpen && playBeep()) {
-        beepedThisOpen = true;
+
+      if (shouldAlertTummy() && !shouldAlertVitamin()) {
+        if (!tummyPoppedThisOpen) {
+          tummyPoppedThisOpen = true;
+          const sec24 = getLast24hTummySeconds();
+          const remMin = Math.ceil((TUMMY_GOAL_SECONDS - sec24) / 60);
+          document.getElementById('tummyPopupBody').textContent = state.lang === 'en'
+            ? `Only ${formatDuration(sec24)} logged in the last 24h (${remMin} min left to reach 15m goal).`
+            : `ב-24 השעות האחרונות בוצעו ${formatDuration(sec24)} בלבד (נותרו עוד כ-${remMin} דק׳ ליעד 15 הדקות).`;
+          const modal = document.getElementById('tummyAlertPopupModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      } else if (!shouldAlertTummy()) {
+        closeModal('tummyAlertPopupModal');
       }
     }
 
     function confirmVitaminFromPopup() {
       closeModal('vitaminPopupModal');
       logEvent('vitamin');
+      setTimeout(triggerAlertsOnOpen, 300);
     }
 
     ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
@@ -483,17 +940,206 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         beepedThisOpen = false;
-        poppedThisOpen = false;
+        vitPoppedThisOpen = false;
+        tummyPoppedThisOpen = false;
         render();
-        triggerVitaminAlertOnOpen();
+        triggerAlertsOnOpen();
       }
     });
 
+    /* --- פרופיל הילד ו-BMI --- */
+    function openChildProfile() {
+      document.getElementById('childBirthInput').value = state.profile.birthDate || '';
+      document.getElementById('childWeightInput').value = state.profile.weightKg || '';
+      document.getElementById('childHeightInput').value = state.profile.heightCm || '';
+      updateProfilePreview();
+      renderGrowthLogs();
+      document.getElementById('childProfileModal').classList.remove('hidden');
+      document.getElementById('childProfileModal').classList.add('flex');
+    }
+
+    function updateProfilePreview() {
+      const b = document.getElementById('childBirthInput').value;
+      const w = document.getElementById('childWeightInput').value;
+      const h = document.getElementById('childHeightInput').value;
+      document.getElementById('profAgePreview').textContent = calculateAgeText(b);
+      const bmi = calculateBMI(w, h);
+      document.getElementById('profBmiPreview').textContent = bmi ? bmi : '—';
+    }
+
+    function saveChildProfile() {
+      const birthDate = document.getElementById('childBirthInput').value;
+      const weightKg = document.getElementById('childWeightInput').value.trim();
+      const heightCm = document.getElementById('childHeightInput').value.trim();
+
+      state.profile.birthDate = birthDate;
+      state.profile.weightKg = weightKg;
+      state.profile.heightCm = heightCm;
+
+      if (weightKg || heightCm) {
+        if (!Array.isArray(state.profile.logs)) state.profile.logs = [];
+        const bmi = calculateBMI(weightKg, heightCm);
+        state.profile.logs.unshift({
+          ts: Date.now(),
+          weightKg: weightKg ? parseFloat(weightKg) : null,
+          heightCm: heightCm ? parseFloat(heightCm) : null,
+          bmi: bmi ? parseFloat(bmi) : null,
+          by: state.role
+        });
+        state.profile.logs = state.profile.logs.slice(0, 60);
+      }
+
+      localStorage.setItem('bt_profile', JSON.stringify(state.profile));
+      closeModal('childProfileModal');
+      render();
+      showToast(state.lang === 'en' ? 'Child profile saved ✓' : 'פרטי הילד נשמרו ✓');
+      pushToCloud();
+    }
+
+    function renderGrowthLogs() {
+      const container = document.getElementById('growthLogsList');
+      const logs = state.profile.logs || [];
+      if (!logs.length) {
+        container.innerHTML = `<div class="text-slate-500 text-center py-2">${state.lang === 'en' ? 'No measurements yet' : 'עדיין לא נשמרו מדידות'}</div>`;
+        return;
+      }
+      container.innerHTML = logs.map(item => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-800/70 border border-slate-700/70">
+          <span>${formatTime(item.ts)}</span>
+          <span class="font-semibold text-slate-200">
+            ${item.weightKg ? item.weightKg + ' kg' : ''}
+            ${item.heightCm ? ' • ' + item.heightCm + ' cm' : ''}
+            ${item.bmi ? ' • BMI ' + item.bmi : ''}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    /* --- דוח סיכום גדילה (יומי / שבועי / חודשי) + ייצוא לאקסל --- */
+    function getPeriodMs(period) {
+      if (period === 'weekly') return 7 * TWENTY_FOUR_HOURS_MS;
+      if (period === 'monthly') return 30 * TWENTY_FOUR_HOURS_MS;
+      return TWENTY_FOUR_HOURS_MS;
+    }
+
+    function openGrowthReport() {
+      setReportTab(activeReportPeriod);
+      document.getElementById('growthReportModal').classList.remove('hidden');
+      document.getElementById('growthReportModal').classList.add('flex');
+    }
+
+    function setReportTab(period) {
+      activeReportPeriod = period;
+      ['daily', 'weekly', 'monthly'].forEach(p => {
+        const el = document.getElementById('repTab' + p.charAt(0).toUpperCase() + p.slice(1));
+        el.className = p === period
+          ? 'py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white'
+          : 'py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      renderGrowthReport();
+    }
+
+    function computePeriodStats(period) {
+      const cutoff = Date.now() - getPeriodMs(period);
+      const evs = state.events.filter(e => e.ts >= cutoff);
+      const feeds = evs.filter(e => e.type === 'feed');
+      const totalMl = feeds.reduce((sum, e) => {
+        const m = String(e.note || '').match(/(\d+)/);
+        return sum + (m ? parseInt(m[1], 10) : 0);
+      }, 0);
+      const poops = evs.filter(e => e.type === 'poop').length;
+      const pees = evs.filter(e => e.type === 'pee').length;
+      const vitamins = evs.filter(e => e.type === 'vitamin').length;
+      const baths = evs.filter(e => e.type === 'bath').length;
+      const sleepSec = evs.filter(e => e.type === 'wake').reduce((s, e) => s + (Number(e.sleepDurationSec) || 0), 0);
+      const tummySec = evs.filter(e => e.type === 'tummy').reduce((s, e) => s + (Number(e.durationSec) || 0), 0) + getActiveTummySeconds();
+
+      return { feedCount: feeds.length, totalMl, poops, pees, vitamins, baths, sleepSec, tummySec };
+    }
+
+    function renderGrowthReport() {
+      const bmi = calculateBMI(state.profile.weightKg, state.profile.heightCm);
+      const ageTxt = calculateAgeText(state.profile.birthDate);
+      document.getElementById('repGrowthHeader').innerHTML = `
+        <div>
+          <div class="text-[11px] text-slate-400">${state.lang === 'en' ? 'Age' : 'גיל'}</div>
+          <div class="text-xs font-bold text-sky-300 mt-0.5">${ageTxt}</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400">${state.lang === 'en' ? 'Weight / Height' : 'משקל / גובה'}</div>
+          <div class="text-xs font-bold text-white mt-0.5">${state.profile.weightKg || '—'} kg / ${state.profile.heightCm || '—'} cm</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400">⚖️ BMI</div>
+          <div class="text-sm font-bold text-emerald-400 mt-0.5">${bmi || '—'}</div>
+        </div>
+      `;
+
+      const st = computePeriodStats(activeReportPeriod);
+      const cards = [
+        { icon: '🍼', label: t('feed'), val: `${st.feedCount} (${st.totalMl} ml)` },
+        { icon: '😴', label: t('sleep'), val: formatSleepDuration(st.sleepSec) },
+        { icon: '👶', label: t('tummy'), val: formatDuration(st.tummySec) },
+        { icon: '💩 / 💧', label: `${t('poop')} / ${t('pee')}`, val: `${st.poops} / ${st.pees}` },
+        { icon: '💊', label: t('vitamin'), val: `${st.vitamins}` },
+        { icon: '🛁', label: t('bath'), val: `${st.baths}` }
+      ];
+
+      document.getElementById('repStatsGrid').innerHTML = cards.map(c => `
+        <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
+          <div class="text-xs text-slate-400">${c.icon} ${c.label}</div>
+          <div class="text-sm font-bold text-white mt-0.5">${c.val}</div>
+        </div>
+      `).join('');
+    }
+
+    function exportReportToExcel() {
+      const bmi = calculateBMI(state.profile.weightKg, state.profile.heightCm) || '';
+      const ageTxt = calculateAgeText(state.profile.birthDate);
+      const daily = computePeriodStats('daily');
+      const weekly = computePeriodStats('weekly');
+      const monthly = computePeriodStats('monthly');
+
+      const rows = [
+        ['דוח סיכום גדילה ופעילות - אורי', new Date().toLocaleString('he-IL')],
+        ['גיל', ageTxt, 'משקל (ק"ג)', state.profile.weightKg || '', 'גובה (ס"מ)', state.profile.heightCm || '', 'BMI', bmi],
+        [],
+        ['תקופה', 'מספר האכלות', 'סה"כ מ"ל', 'סה"כ שינה (דקות)', 'זמן בטן (דקות)', 'קקי', 'פיפי', 'ויטמין', 'מקלחת'],
+        ['יומי (24 שעות)', daily.feedCount, daily.totalMl, Math.round(daily.sleepSec / 60), Math.round(daily.tummySec / 60), daily.poops, daily.pees, daily.vitamins, daily.baths],
+        ['שבועי (7 ימים)', weekly.feedCount, weekly.totalMl, Math.round(weekly.sleepSec / 60), Math.round(weekly.tummySec / 60), weekly.poops, weekly.pees, weekly.vitamins, weekly.baths],
+        ['חודשי (30 ימים)', monthly.feedCount, monthly.totalMl, Math.round(monthly.sleepSec / 60), Math.round(monthly.tummySec / 60), monthly.poops, monthly.pees, monthly.vitamins, monthly.baths],
+        [],
+        ['פירוט כל האירועים המתועדים'],
+        ['תאריך ושעה', 'סוג פעילות', 'פרטים / כמות', 'תועד על ידי']
+      ];
+
+      state.events.forEach(ev => {
+        rows.push([
+          new Date(ev.ts).toLocaleString('he-IL'),
+          t(ev.type),
+          ev.note || '',
+          ev.by || ''
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ori-growth-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(state.lang === 'en' ? 'Excel report downloaded ✓' : 'דוח אקסל הורד בהצלחה ✓');
+    }
+
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('opacity-0');
-      setTimeout(() => t.classList.add('opacity-0'), 3000);
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 3000);
     }
 
     function applyTheme() {
@@ -517,7 +1163,7 @@
 
     function saveLocal() {
       state.events.sort((a, b) => b.ts - a.ts);
-      state.events = state.events.slice(0, 120);
+      state.events = state.events.slice(0, 250);
       localStorage.setItem('bt_events', JSON.stringify(state.events));
     }
 
@@ -525,18 +1171,18 @@
       const dot = document.getElementById('syncDot');
       const status = document.getElementById('syncStatus');
       dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse';
-      status.textContent = 'מסנכרן...';
+      status.textContent = t('syncing');
       try {
         const topic = 'babytracker_sync_' + state.familyCode.replace(/[^a-zA-Z0-9_-]/g, '');
         await fetch(`${SYNC_SERVER}/${topic}`, {
           method: 'POST',
-          body: JSON.stringify({ updated: Date.now(), events: state.events })
+          body: JSON.stringify({ updated: Date.now(), events: state.events, profile: state.profile })
         });
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
-        status.textContent = 'מסונכרן';
+        status.textContent = t('synced');
       } catch (e) {
         dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
-        status.textContent = 'שמור מקומית';
+        status.textContent = t('localOnly');
       }
     }
 
@@ -554,13 +1200,17 @@
           if (Array.isArray(payload.events)) {
             state.events = payload.events;
             saveLocal();
-            render();
-            triggerVitaminAlertOnOpen();
-            if (!silent) showToast('הנתונים עודכנו מהענן ✓');
           }
+          if (payload.profile && typeof payload.profile === 'object') {
+            state.profile = payload.profile;
+            localStorage.setItem('bt_profile', JSON.stringify(state.profile));
+          }
+          render();
+          triggerAlertsOnOpen();
+          if (!silent) showToast(state.lang === 'en' ? 'Synced from cloud ✓' : 'הנתונים עודכנו מהענן ✓');
         }
       } catch (e) {
-        if (!silent) showToast('לא ניתן להתחבר כרגע');
+        if (!silent) showToast(state.lang === 'en' ? 'Connection error' : 'לא ניתן להתחבר כרגע');
       }
     }
 
@@ -579,7 +1229,7 @@
       state.events.unshift(ev);
       saveLocal();
       render();
-      showToast(`${TYPES[type].icon} נרשם: ${TYPES[type].label}${note ? ' (' + note + ')' : ''}`);
+      showToast(`${TYPES[type].icon} ${t(type)}${note ? ' (' + note + ')' : ''}`);
       pushToCloud();
     }
 
@@ -604,7 +1254,7 @@
       const ev = state.events.find(x => x.id === id);
       if (!ev) return;
       editingId = id;
-      document.getElementById('editModalTitle').textContent = `עריכת ${TYPES[ev.type].label} ${TYPES[ev.type].icon}`;
+      document.getElementById('editModalTitle').textContent = `${t(ev.type)} ${TYPES[ev.type].icon}`;
       const d = new Date(ev.ts);
       const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       document.getElementById('editTimeInput').value = localIso;
@@ -621,7 +1271,7 @@
         saveLocal();
         render();
         pushToCloud();
-        showToast('השעה עודכנה ✓');
+        showToast(state.lang === 'en' ? 'Updated ✓' : 'השעה עודכנה ✓');
       }
       closeModal('editModal');
     }
@@ -632,13 +1282,14 @@
       saveLocal();
       render();
       pushToCloud();
-      showToast('הרישום נמחק');
+      showToast(state.lang === 'en' ? 'Deleted' : 'הרישום נמחק');
       closeModal('editModal');
     }
 
     function openSettings() {
       document.getElementById('familyCodeInput').value = state.familyCode;
       document.getElementById('vitaminAlertToggle').checked = state.vitaminAlert;
+      document.getElementById('tummyAlertToggle').checked = state.tummyAlert;
       updateRoleButtons();
       document.getElementById('settingsModal').classList.remove('hidden');
       document.getElementById('settingsModal').classList.add('flex');
@@ -652,6 +1303,8 @@
     function updateRoleButtons() {
       const dad = document.getElementById('roleDadBtn');
       const mom = document.getElementById('roleMomBtn');
+      dad.textContent = `👨 ${t('dad')}`;
+      mom.textContent = `👩 ${t('mom')}`;
       dad.className = state.role === 'אבא'
         ? 'py-2 rounded-xl border border-sky-500 bg-sky-500/20 text-sky-300 font-bold text-sm'
         : 'py-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-400 font-bold text-sm';
@@ -664,16 +1317,18 @@
       const inp = document.getElementById('familyCodeInput');
       inp.select();
       navigator.clipboard?.writeText(inp.value);
-      showToast('קוד המשפחה הועתק!');
+      showToast(state.lang === 'en' ? 'Copied!' : 'קוד המשפחה הועתק!');
     }
 
     function saveSettings() {
       const code = document.getElementById('familyCodeInput').value.trim().toUpperCase();
       if (code) state.familyCode = code;
       state.vitaminAlert = document.getElementById('vitaminAlertToggle').checked;
+      state.tummyAlert = document.getElementById('tummyAlertToggle').checked;
       localStorage.setItem('bt_role', state.role);
       localStorage.setItem('bt_family', state.familyCode);
       localStorage.setItem('bt_vitamin_alert', state.vitaminAlert);
+      localStorage.setItem('bt_tummy_alert', state.tummyAlert);
       closeModal('settingsModal');
       render();
       pullFromCloud(false);
@@ -686,6 +1341,14 @@
 
     function formatAgo(ts) {
       const diffMin = Math.floor((Date.now() - ts) / 60000);
+      if (state.lang === 'en') {
+        if (diffMin < 1) return 'Just now';
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        if (h < 24) return `${h}h${m ? ` ${m}m` : ''} ago`;
+        return `${Math.floor(h / 24)}d ago`;
+      }
       if (diffMin < 1) return 'ממש עכשיו';
       if (diffMin < 60) return `לפני ${diffMin} דק׳`;
       const h = Math.floor(diffMin / 60);
@@ -705,12 +1368,15 @@
     function renderTummyButton() {
       const btn = document.getElementById('tummyBtn');
       const sub = document.getElementById('tummySub');
+      const sec24 = getLast24hTummySeconds();
+      const min24 = Math.floor(sec24 / 60);
       if (state.tummyStartTs) {
         btn.className = 'btn-press h-28 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-950/50 ring-2 ring-emerald-300 flex flex-col items-center justify-center gap-0.5 transition';
-        sub.textContent = `רץ ${formatStopwatch(getActiveTummySeconds())} • עצור`;
+        sub.textContent = `${formatStopwatch(getActiveTummySeconds())} • ${state.lang === 'en' ? 'Stop' : 'עצור'}`;
       } else {
-        btn.className = 'btn-press h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 flex flex-col items-center justify-center gap-0.5 transition';
-        sub.textContent = 'התחל טיימר';
+        const deficit = shouldAlertTummy();
+        btn.className = `btn-press h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 ${deficit ? 'ring-2 ring-rose-300' : ''} flex flex-col items-center justify-center gap-0.5 transition`;
+        sub.textContent = `${min24}/15 ${state.lang === 'en' ? 'min (24h)' : 'דק׳ (24ש׳)'}`;
       }
     }
 
@@ -719,19 +1385,28 @@
       const openSleep = getOpenSleepEvent();
       if (openSleep) {
         const sec = Math.max(0, Math.floor((Date.now() - openSleep.ts) / 1000));
-        wakeSub.textContent = `ישן כבר ${formatSleepDuration(sec)}`;
+        wakeSub.textContent = state.lang === 'en' ? `Asleep ${formatSleepDuration(sec)}` : `ישן כבר ${formatSleepDuration(sec)}`;
       } else {
-        wakeSub.textContent = 'חשב זמן שינה';
+        wakeSub.textContent = t('wakeCalc');
       }
     }
 
     function render() {
-      document.getElementById('currentUserBadge').textContent = state.role;
+      document.getElementById('currentUserBadge').textContent = state.role === 'אבא' ? t('dad') : t('mom');
       renderTummyButton();
       renderWakeSubtext();
 
       const cardBg = state.dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm';
       const subText = state.dark ? 'text-slate-400' : 'text-slate-500';
+
+      document.getElementById('profileQuickCard').className = `btn-press p-2.5 rounded-2xl border ${cardBg} hover:border-sky-500/50 flex items-center justify-between text-start transition`;
+      document.getElementById('reportQuickCard').className = `btn-press p-2.5 rounded-2xl border ${cardBg} hover:border-emerald-500/50 flex items-center justify-between text-start transition`;
+
+      const bmi = calculateBMI(state.profile.weightKg, state.profile.heightCm);
+      const ageTxt = calculateAgeText(state.profile.birthDate);
+      document.getElementById('profileQuickSummary').textContent = (state.profile.weightKg || state.profile.birthDate)
+        ? `${ageTxt}${state.profile.weightKg ? ' • ' + state.profile.weightKg + 'kg' : ''}`
+        : t('knowChildSub');
 
       const banner = document.getElementById('vitaminAlertBanner');
       const vitaminBtn = document.getElementById('vitaminBtn');
@@ -749,20 +1424,23 @@
       }
 
       const todayStr = new Date().toDateString();
-      const summaryHtml = Object.entries(TYPES).map(([key, meta]) => {
+      const summaryItems = Object.entries(TYPES).map(([key, meta]) => {
         const last = state.events.find(e => e.type === key);
         const todayCount = state.events.filter(e => e.type === key && new Date(e.ts).toDateString() === todayStr).length;
 
         if (key === 'tummy') {
           const todaySec = getTodayTummySeconds();
+          const sec24 = getLast24hTummySeconds();
+          const min24 = Math.floor(sec24 / 60);
+          const goalMet = sec24 >= TUMMY_GOAL_SECONDS;
           return `
-            <div class="p-3 rounded-2xl border ${cardBg}">
+            <div class="p-3 rounded-2xl border ${!goalMet && state.tummyAlert ? 'border-rose-500/70' : cardBg} ${state.dark ? 'bg-slate-900/90' : 'bg-white'}">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-medium ${subText}">${meta.icon} ${meta.label}</span>
-                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">היום: ${todayCount}</span>
+                <span class="text-xs font-medium ${subText}">${meta.icon} ${t(key)}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${goalMet ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${min24}/15m ${goalMet ? '✓' : '😢'}</span>
               </div>
-              <div class="text-base font-bold truncate">${todaySec > 0 || state.tummyStartTs ? formatDuration(todaySec) : '0 שנ׳'}</div>
-              <div class="text-[11px] ${subText} mt-0.5">${state.tummyStartTs ? 'טיימר פעיל עכשיו...' : (last ? `אחרון: ${formatTime(last.ts)}` : 'סה״כ היום')}</div>
+              <div class="text-base font-bold truncate">${todaySec > 0 || state.tummyStartTs ? formatDuration(todaySec) : '0s'}</div>
+              <div class="text-[11px] ${subText} mt-0.5">${state.tummyStartTs ? (state.lang === 'en' ? 'Timer running...' : 'טיימר פעיל...') : (last ? `${formatTime(last.ts)}` : t('today'))}</div>
             </div>
           `;
         }
@@ -772,11 +1450,11 @@
           return `
             <div class="p-3 rounded-2xl border ${cardBg}">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-medium ${subText}">${meta.icon} ${meta.label}</span>
-                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">היום: ${todayCount}</span>
+                <span class="text-xs font-medium ${subText}">${meta.icon} ${t(key)}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">${t('today')}: ${todayCount}</span>
               </div>
-              <div class="text-base font-bold truncate">${last && last.sleepDurationSec ? formatSleepDuration(last.sleepDurationSec) : (last ? formatAgo(last.ts) : 'אין רישום')}</div>
-              <div class="text-[11px] ${subText} mt-0.5">${todaySleepSec > 0 ? `סה״כ שינה היום: ${formatSleepDuration(todaySleepSec)}` : (last ? `בשעה ${formatTime(last.ts)}` : '—')}</div>
+              <div class="text-base font-bold truncate">${last && last.sleepDurationSec ? formatSleepDuration(last.sleepDurationSec) : (last ? formatAgo(last.ts) : t('noRecord'))}</div>
+              <div class="text-[11px] ${subText} mt-0.5">${todaySleepSec > 0 ? `${t('today')}: ${formatSleepDuration(todaySleepSec)}` : (last ? `${formatTime(last.ts)}` : '—')}</div>
             </div>
           `;
         }
@@ -788,19 +1466,32 @@
         return `
           <div class="p-3 rounded-2xl ${vitaminHighlight} ${key === 'vitamin' && alertActive ? (state.dark ? 'bg-amber-950/30' : 'bg-amber-50') : ''}">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-medium ${subText}">${meta.icon} ${meta.label}</span>
-              <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">היום: ${todayCount}</span>
+              <span class="text-xs font-medium ${subText}">${meta.icon} ${t(key)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-md ${state.dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}">${t('today')}: ${todayCount}</span>
             </div>
-            <div class="text-base font-bold truncate">${last ? formatAgo(last.ts) : 'אין רישום'}</div>
-            <div class="text-[11px] ${subText} mt-0.5">${last ? `בשעה ${formatTime(last.ts)}${last.note ? ' • ' + last.note : ''}` : '—'}</div>
+            <div class="text-base font-bold truncate">${last ? formatAgo(last.ts) : t('noRecord')}</div>
+            <div class="text-[11px] ${subText} mt-0.5">${last ? `${formatTime(last.ts)}${last.note ? ' • ' + last.note : ''}` : '—'}</div>
           </div>
         `;
-      }).join('');
-      document.getElementById('summaryGrid').innerHTML = summaryHtml;
+      });
+
+      /* כרטיסיית BMI נוספת ברשת הסיכום */
+      summaryItems.push(`
+        <div onclick="openChildProfile()" class="p-3 rounded-2xl border ${cardBg} cursor-pointer active:opacity-80">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium ${subText}">⚖️ ${t('bmi')}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">${state.profile.weightKg ? state.profile.weightKg + 'kg' : '✎'}</span>
+          </div>
+          <div class="text-base font-bold truncate text-emerald-400">${bmi || '—'}</div>
+          <div class="text-[11px] ${subText} mt-0.5">${state.profile.heightCm ? `${state.profile.heightCm} cm` : t('knowChildSub')}</div>
+        </div>
+      `);
+
+      document.getElementById('summaryGrid').innerHTML = summaryItems.join('');
 
       const listEl = document.getElementById('historyList');
       if (!state.events.length) {
-        listEl.innerHTML = `<div class="text-center py-8 text-sm ${subText}">עדיין אין פעילות מתועדת. לחצו על אחד הכפתורים למעלה!</div>`;
+        listEl.innerHTML = `<div class="text-center py-8 text-sm ${subText}">${t('emptyHistory')}</div>`;
         return;
       }
 
@@ -819,17 +1510,19 @@
           ? (state.dark ? 'text-sky-300' : 'text-sky-700')
           : subText;
 
+        const byLabel = ev.by === 'אבא' ? t('dad') : (ev.by === 'אמא' ? t('mom') : (ev.by || ''));
+
         return `
           <div onclick="openEdit('${ev.id}')" class="flex items-center justify-between p-3 rounded-xl ${rowStyle} cursor-pointer active:opacity-75 transition">
             <div class="flex items-center gap-3">
               <span class="text-2xl">${meta.icon}</span>
               <div>
                 <div class="font-bold text-sm flex flex-wrap items-center gap-1.5">
-                  <span>${meta.label}</span>
+                  <span>${t(ev.type)}</span>
                   ${ev.note ? `<span class="text-xs font-normal px-2 py-0.5 rounded-full ${isLastFeed ? 'bg-sky-500 text-white font-semibold' : 'bg-sky-500/15 text-sky-400'}">${ev.note}</span>` : ''}
-                  ${isLastFeed ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">אחרונה</span>` : ''}
+                  ${isLastFeed ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">${t('lastBadge')}</span>` : ''}
                 </div>
-                <div class="text-xs ${subText}">${formatAgo(ev.ts)} • ע״י ${ev.by || 'הורה'}</div>
+                <div class="text-xs ${subText}">${formatAgo(ev.ts)} • ${t('by')} ${byLabel}</div>
               </div>
             </div>
             <div class="text-sm font-mono font-semibold ${timeStyle}">${formatTime(ev.ts)}</div>
@@ -838,8 +1531,9 @@
       }).join('');
     }
 
+    applyLanguage();
     applyTheme();
-    triggerVitaminAlertOnOpen();
+    triggerAlertsOnOpen();
     pullFromCloud(true);
     setInterval(render, 1000);
     setInterval(() => pullFromCloud(true), 15000);
