@@ -311,8 +311,8 @@
   </div>
 
   <!-- מודאל הגדרות -->
-  <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 my-4">
       <h3 class="text-lg font-bold mb-3" id="setModalTitle">הגדרות וסנכרון זוגי ⚙️</h3>
 
       <label class="block text-xs text-slate-400 mb-1.5" id="setRoleLabel">מי מתעד במכשיר הזה?</label>
@@ -323,10 +323,14 @@
 
       <label class="block text-xs text-slate-400 mb-1" id="setCodeLabel">קוד משפחה משותף (לסנכרון בין המכשירים)</label>
       <p class="text-xs text-slate-400 mb-2" id="setCodeSub">הזינו את אותו הקוד בדיוק בשני הטלפונים:</p>
-      <div class="flex gap-2 mb-4">
+      <div class="flex gap-2 mb-2">
         <input id="familyCodeInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-center uppercase tracking-wider" />
         <button onclick="copyFamilyCode()" class="px-3 py-2 rounded-xl bg-slate-700 text-xs font-medium" id="setCopyBtn">העתק</button>
       </div>
+
+      <button onclick="testSyncConnection()" class="w-full py-2 mb-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-xs font-semibold flex items-center justify-center gap-1.5" id="testSyncBtn">
+        <span>📡</span> <span id="testSyncText">בדיקת חיבור סנכרון</span>
+      </button>
 
       <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-3">
         <div>
@@ -349,7 +353,7 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 text-center max-w-[90vw]"></div>
 
   <script>
     const I18N = {
@@ -420,6 +424,7 @@
         setCode: 'קוד משפחה משותף (לסנכרון בין המכשירים)',
         setCodeSub: 'הזינו את אותו הקוד בדיוק בשני הטלפונים:',
         copy: 'העתק',
+        testSync: 'בדיקת חיבור סנכרון',
         setVitTitle: 'התראת ויטמין (24 שעות) 💊',
         setVitSub: 'הודעה קופצת, צפצוף והבהוב אם לא נלחץ',
         setTummyTitle: 'התראת זמן בטן (15 דק׳ / 24 ש׳) 😢',
@@ -493,6 +498,7 @@
         setCode: 'Shared Family Code (Device Sync)',
         setCodeSub: 'Enter the exact same code on both phones:',
         copy: 'Copy',
+        testSync: 'Test Sync Connection',
         setVitTitle: 'Vitamin Alert (24 Hours) 💊',
         setVitSub: 'Popup, beep & flash if not logged',
         setTummyTitle: 'Tummy Time Alert (15 min / 24h) 😢',
@@ -546,10 +552,40 @@
       return `${prefix}${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     }
 
-    /* --- פונקציות מיזוג למניעת דריסת רישומים בין המכשירים --- */
+    /* דחיסה ופריסה של אירועים כדי לשמור על גודל הודעה מתחת ל-3.5KB ב-ntfy.sh */
+    function compactEvents(eventsList) {
+      return (eventsList || []).slice(0, 35).map(e => {
+        const item = { i: e.id, t: e.type, s: e.ts, b: e.by || '' };
+        if (e.note) item.n = e.note;
+        if (e.sleepDurationSec) item.sd = e.sleepDurationSec;
+        if (e.durationSec) item.dd = e.durationSec;
+        if (e.updatedAt && e.updatedAt !== e.ts) item.u = e.updatedAt;
+        return item;
+      });
+    }
+
+    function expandEvents(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map(e => {
+        if (e && e.i && e.t) {
+          return {
+            id: e.i,
+            type: e.t,
+            ts: Number(e.s),
+            by: e.b || '',
+            note: e.n || '',
+            sleepDurationSec: Number(e.sd || 0),
+            durationSec: Number(e.dd || 0),
+            updatedAt: Number(e.u || e.s)
+          };
+        }
+        return e;
+      }).filter(e => e && e.id && e.type && e.ts);
+    }
+
     function mergeDeletedIds(localDeleted = [], remoteDeleted = []) {
       const merged = new Set([...(localDeleted || []), ...(remoteDeleted || [])]);
-      return Array.from(merged).slice(-300);
+      return Array.from(merged).slice(-120);
     }
 
     function mergeEvents(localEvents = [], remoteEvents = [], deletedSet = new Set()) {
@@ -591,7 +627,7 @@
 
       const mergedLogs = Array.from(logMap.values())
         .sort((a, b) => b.ts - a.ts)
-        .slice(0, 60);
+        .slice(0, 30);
 
       const useRemoteBase = Number(remoteProf.updatedAt || 0) > Number(localProf.updatedAt || 0);
       const base = useRemoteBase ? remoteProf : localProf;
@@ -712,6 +748,7 @@
       document.getElementById('setCodeLabel').textContent = t('setCode');
       document.getElementById('setCodeSub').textContent = t('setCodeSub');
       document.getElementById('setCopyBtn').textContent = t('copy');
+      document.getElementById('testSyncText').textContent = t('testSync');
       document.getElementById('setVitTitle').textContent = t('setVitTitle');
       document.getElementById('setVitSub').textContent = t('setVitSub');
       document.getElementById('setTummyTitle').textContent = t('setTummyTitle');
@@ -1057,7 +1094,7 @@
           bmi: bmi ? parseFloat(bmi) : null,
           by: state.role
         });
-        state.profile.logs = state.profile.logs.slice(0, 60);
+        state.profile.logs = state.profile.logs.slice(0, 30);
       }
 
       localStorage.setItem('bt_profile', JSON.stringify(state.profile));
@@ -1210,7 +1247,7 @@
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 3000);
+      setTimeout(() => toast.classList.add('opacity-0'), 3200);
     }
 
     function applyTheme() {
@@ -1245,14 +1282,30 @@
       return 'babytracker_sync_' + cleanCode;
     }
 
+    async function parseNtfyLine(line) {
+      const msgObj = JSON.parse(line);
+      if (!msgObj) return null;
+      if (msgObj.message) {
+        return JSON.parse(msgObj.message);
+      }
+      if (msgObj.attachment && msgObj.attachment.url) {
+        const attRes = await fetch(msgObj.attachment.url);
+        if (attRes.ok) {
+          return await attRes.json();
+        }
+      }
+      return null;
+    }
+
     async function pullFromCloud(silent = true) {
+      const dot = document.getElementById('syncDot');
+      const status = document.getElementById('syncStatus');
       try {
         const topic = getTopicName();
         const res = await fetch(`${SYNC_SERVER}/${topic}/json?poll=1&since=48h`, { cache: 'no-store' });
-        if (!res.ok) return false;
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
         const lines = text.trim().split('\n').filter(Boolean);
-        if (!lines.length) return true;
 
         let allRemoteEvents = [];
         let allRemoteDeleted = [...(state.deletedIds || [])];
@@ -1260,44 +1313,43 @@
 
         for (const line of lines) {
           try {
-            const msgObj = JSON.parse(line);
-            if (!msgObj || !msgObj.message) continue;
-            const payload = JSON.parse(msgObj.message);
+            const payload = await parseNtfyLine(line);
+            if (!payload) continue;
             if (Array.isArray(payload.deletedIds)) {
               allRemoteDeleted = mergeDeletedIds(allRemoteDeleted, payload.deletedIds);
             }
             if (Array.isArray(payload.events)) {
-              allRemoteEvents = allRemoteEvents.concat(payload.events);
+              allRemoteEvents = allRemoteEvents.concat(expandEvents(payload.events));
             }
             if (payload.profile && typeof payload.profile === 'object') {
               latestMergedProfile = mergeProfile(latestMergedProfile, payload.profile);
             }
           } catch (innerErr) {
-            // דילוג על הודעה שאינה JSON תקין
+            // דילוג על שורה שאינה נתוני סנכרון
           }
         }
 
         const deletedSet = new Set(allRemoteDeleted);
-        const beforeCount = state.events.length;
-        const beforeTopId = state.events[0]?.id || '';
-
         state.deletedIds = allRemoteDeleted;
         state.events = mergeEvents(state.events, allRemoteEvents, deletedSet);
         state.profile = latestMergedProfile;
         saveLocal();
 
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        status.textContent = t('synced');
+
         render();
         triggerAlertsOnOpen();
 
         if (!silent) {
-          showToast(state.lang === 'en' ? 'Synced & merged from cloud ✓' : 'הנתונים סונכרנו ומוזגו בהצלחה ✓');
-        } else if (state.events.length !== beforeCount || (state.events[0]?.id || '') !== beforeTopId) {
-          // עדכון שקט שבוצעו בו שינויים חדשים מהמכשיר השני
+          showToast(state.lang === 'en' ? 'Synced & merged ✓' : 'הנתונים סונכרנו ומוזגו ✓');
         }
-        return true;
+        return { ok: true, remoteCount: allRemoteEvents.length };
       } catch (e) {
-        if (!silent) showToast(state.lang === 'en' ? 'Connection error' : 'לא ניתן להתחבר כרגע');
-        return false;
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
+        status.textContent = t('localOnly');
+        if (!silent) showToast(state.lang === 'en' ? 'Sync connection failed' : 'שגיאת חיבור לסנכרון');
+        return { ok: false, error: e.message };
       }
     }
 
@@ -1308,27 +1360,37 @@
       status.textContent = t('syncing');
       try {
         const topic = getTopicName();
+        const compactPayload = {
+          updated: Date.now(),
+          by: state.role,
+          events: compactEvents(state.events),
+          deletedIds: (state.deletedIds || []).slice(-40),
+          profile: {
+            birthDate: state.profile.birthDate || '',
+            weightKg: state.profile.weightKg || '',
+            heightCm: state.profile.heightCm || '',
+            updatedAt: state.profile.updatedAt || 0,
+            logs: (state.profile.logs || []).slice(0, 8)
+          }
+        };
+
+        const bodyStr = JSON.stringify(compactPayload);
         const res = await fetch(`${SYNC_SERVER}/${topic}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            updated: Date.now(),
-            by: state.role,
-            events: state.events.slice(0, 150),
-            deletedIds: (state.deletedIds || []).slice(-150),
-            profile: state.profile
-          })
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: bodyStr
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
         status.textContent = t('synced');
+        return { ok: true, bytes: bodyStr.length };
       } catch (e) {
         dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
         status.textContent = t('localOnly');
+        return { ok: false, error: e.message };
       }
     }
 
-    /* משיכה ומיזוג לפני דחיפה כדי למנוע דריסת אירועים מהמכשיר השני */
     async function syncWithCloud() {
       if (isSyncing) {
         setTimeout(syncWithCloud, 600);
@@ -1340,6 +1402,26 @@
         await pushToCloud();
       } finally {
         isSyncing = false;
+      }
+    }
+
+    async function testSyncConnection() {
+      const codeInput = document.getElementById('familyCodeInput').value.trim().toUpperCase();
+      if (codeInput) {
+        state.familyCode = codeInput;
+        localStorage.setItem('bt_family', state.familyCode);
+      }
+      showToast(state.lang === 'en' ? 'Testing connection...' : 'בודק חיבור לענן...');
+      const pullRes = await pullFromCloud(true);
+      const pushRes = await pushToCloud();
+      if (pullRes.ok && pushRes.ok) {
+        showToast(state.lang === 'en'
+          ? `Connected! (${pushRes.bytes}B, ${state.events.length} items)`
+          : `החיבור תקין! (${pushRes.bytes} בייט, ${state.events.length} רשומות)`);
+      } else {
+        showToast(state.lang === 'en'
+          ? `Error: ${pullRes.error || pushRes.error}`
+          : `תקלה בחיבור: ${pullRes.error || pushRes.error}`);
       }
     }
 
@@ -1672,7 +1754,7 @@
     triggerAlertsOnOpen();
     syncWithCloud();
     setInterval(render, 1000);
-    setInterval(() => pullFromCloud(true), 10000);
+    setInterval(() => pullFromCloud(true), 12000);
   </script>
 </body>
 </html>
