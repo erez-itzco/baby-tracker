@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
 
-  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%231e293b%27/%3E%3Ctext x=%2796%27 y=%27125%27 font-size=%27100%27 text-anchor=%77middle%27%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%231e293b%27/%3E%3Ctext x=%2796%27 y=%27125%27 font-size=%27100%27 text-anchor=%77middle%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -100,7 +100,7 @@
       <button onclick="dismissSleepBanner()" class="px-2.5 py-1 rounded-lg bg-black/30 text-xs text-amber-200" id="dismissSleepBtn">סגור</button>
     </div>
 
-    <!-- רשת כרטיסי סיכום (כולל BMI וזמן בטן 15 דק') -->
+    <!-- רשת כרטיסי סיכום -->
     <section class="grid grid-cols-2 gap-2.5 mb-5" id="summaryGrid"></section>
 
     <!-- כפתורי פעולה ראשיים -->
@@ -285,7 +285,11 @@
         <button onclick="selectFeedPreset('60 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">60 מ״ל</button>
         <button onclick="selectFeedPreset('90 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">90 מ״ל</button>
         <button onclick="selectFeedPreset('120 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">120 מ״ל</button>
+        <button onclick="selectFeedPreset('140 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">140 מ״ל</button>
         <button onclick="selectFeedPreset('150 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">150 מ״ל</button>
+        <button onclick="selectFeedPreset('160 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">160 מ״ל</button>
+        <button onclick="selectFeedPreset('170 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">170 מ״ל</button>
+        <button onclick="selectFeedPreset('180 מ״ל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">180 מ״ל</button>
         <button onclick="selectFeedPreset('הנקה ימין')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm" id="presetRightBreast">הנקה ימין</button>
         <button onclick="selectFeedPreset('הנקה שמאל')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm" id="presetLeftBreast">הנקה שמאל</button>
       </div>
@@ -321,6 +325,17 @@
       <div class="grid grid-cols-2 gap-2 mb-4">
         <button id="roleDadBtn" onclick="setRole('אבא')" class="py-2 rounded-xl border font-bold text-sm">👨 אבא</button>
         <button id="roleMomBtn" onclick="setRole('אמא')" class="py-2 rounded-xl border font-bold text-sm">👩 אמא</button>
+      </div>
+
+      <!-- כפתור / שדה BMI הניתן לעריכה -->
+      <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 mb-4">
+        <div class="flex items-center justify-between gap-2">
+          <label for="settingsBmiInput" class="text-sm font-semibold text-emerald-400 flex items-center gap-1.5">
+            <span>⚖️</span> <span id="setBmiLabel">מדד BMI (ניתן לעריכה)</span>
+          </label>
+          <input id="settingsBmiInput" type="number" step="0.1" min="5" max="45" placeholder="לדוגמה: 15.6" class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-emerald-500/50 focus:border-emerald-400 focus:outline-none text-emerald-300 font-mono font-bold text-sm text-center" />
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5" id="setBmiSub">עריכת ערך ה-BMI תעדכן אוטומטית את המשקל בהתאם לגובה.</p>
       </div>
 
       <label class="block text-xs text-slate-400 mb-1" id="setCodeLabel">קוד משפחה משותף (לסנכרון בין המכשירים)</label>
@@ -388,6 +403,8 @@
         tummyStart: 'התחל טיימר',
         bath: 'זמן מקלחת',
         bmi: 'מדד BMI',
+        setBmiLabel: 'מדד BMI (ניתן לעריכה)',
+        setBmiSub: 'עריכת ערך ה-BMI תעדכן אוטומטית את המשקל בהתאם לגובה.',
         today: 'היום',
         noRecord: 'אין רישום',
         lastBadge: 'אחרונה',
@@ -462,6 +479,8 @@
         tummyStart: 'Start timer',
         bath: 'Bath Time',
         bmi: 'BMI Index',
+        setBmiLabel: 'BMI Index (Editable)',
+        setBmiSub: 'Editing BMI automatically updates weight based on height.',
         today: 'Today',
         noRecord: 'No record',
         lastBadge: 'Latest',
@@ -748,6 +767,8 @@
 
       document.getElementById('setModalTitle').textContent = t('setTitle');
       document.getElementById('setRoleLabel').textContent = t('setRole');
+      document.getElementById('setBmiLabel').textContent = t('setBmiLabel');
+      document.getElementById('setBmiSub').textContent = t('setBmiSub');
       document.getElementById('setCodeLabel').textContent = t('setCode');
       document.getElementById('setCodeSub').textContent = t('setCodeSub');
       document.getElementById('setCopyBtn').textContent = t('copy');
@@ -1541,6 +1562,8 @@
       document.getElementById('familyCodeInput').value = state.familyCode;
       document.getElementById('vitaminAlertToggle').checked = state.vitaminAlert;
       document.getElementById('tummyAlertToggle').checked = state.tummyAlert;
+      const currentBmi = calculateBMI(state.profile.weightKg, state.profile.heightCm);
+      document.getElementById('settingsBmiInput').value = currentBmi || '';
       updateRoleButtons();
       document.getElementById('settingsModal').classList.remove('hidden');
       document.getElementById('settingsModal').classList.add('flex');
@@ -1576,6 +1599,31 @@
       if (code) state.familyCode = code;
       state.vitaminAlert = document.getElementById('vitaminAlertToggle').checked;
       state.tummyAlert = document.getElementById('tummyAlertToggle').checked;
+
+      const rawBmi = document.getElementById('settingsBmiInput').value.trim();
+      const prevBmi = calculateBMI(state.profile.weightKg, state.profile.heightCm);
+      if (rawBmi && rawBmi !== prevBmi) {
+        const parsedBmi = parseFloat(rawBmi);
+        if (!isNaN(parsedBmi) && parsedBmi > 0) {
+          const hCm = parseFloat(state.profile.heightCm) || 62;
+          const hM = hCm / 100;
+          const newWeight = (parsedBmi * hM * hM).toFixed(2);
+          state.profile.heightCm = String(hCm);
+          state.profile.weightKg = String(newWeight);
+          state.profile.updatedAt = Date.now();
+          if (!Array.isArray(state.profile.logs)) state.profile.logs = [];
+          state.profile.logs.unshift({
+            ts: Date.now(),
+            weightKg: parseFloat(newWeight),
+            heightCm: hCm,
+            bmi: parseFloat(parsedBmi.toFixed(1)),
+            by: state.role
+          });
+          state.profile.logs = state.profile.logs.slice(0, 30);
+          localStorage.setItem('bt_profile', JSON.stringify(state.profile));
+        }
+      }
+
       localStorage.setItem('bt_role', state.role);
       localStorage.setItem('bt_family', state.familyCode);
       localStorage.setItem('bt_vitamin_alert', state.vitaminAlert);
@@ -1655,7 +1703,6 @@
       document.getElementById('profileQuickBtn').className = `btn-press p-2.5 rounded-2xl border ${cardBg} hover:border-sky-500/50 flex items-center justify-between text-start transition`;
       document.getElementById('reportQuickBtn').className = `btn-press p-2.5 rounded-2xl border ${cardBg} hover:border-emerald-500/50 flex items-center justify-between text-start transition`;
 
-      const bmi = calculateBMI(state.profile.weightKg, state.profile.heightCm);
       const ageTxt = calculateAgeText(state.profile.birthDate);
       document.getElementById('profileQuickSummary').textContent = (state.profile.weightKg || state.profile.birthDate)
         ? `${ageTxt}${state.profile.weightKg ? ' • ' + state.profile.weightKg + 'kg' : ''}`
@@ -1727,17 +1774,6 @@
           </div>
         `;
       });
-
-      summaryItems.push(`
-        <div id="bmiSummaryCard" onclick="openChildProfile()" class="p-3 rounded-2xl border ${cardBg} cursor-pointer active:opacity-80">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-medium ${subText}">⚖️ ${t('bmi')}</span>
-            <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">${state.profile.weightKg ? state.profile.weightKg + 'kg' : '✎'}</span>
-          </div>
-          <div id="bmiSummaryValue" class="text-base font-bold truncate text-emerald-400">${bmi || '—'}</div>
-          <div class="text-[11px] ${subText} mt-0.5">${state.profile.heightCm ? `${state.profile.heightCm} cm` : t('knowChildSub')}</div>
-        </div>
-      `);
 
       document.getElementById('summaryGrid').innerHTML = summaryItems.join('');
 
