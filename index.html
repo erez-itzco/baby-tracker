@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
 
-  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%231e293b%27/%3E%3Ctext x=%2796%27 y=%27125%27 font-size=%27100%27 text-anchor=%77middle%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%231e293b%27/%3E%3Ctext x=%2796%27 y=%27125%27 font-size=%27100%27 text-anchor=%77middle%27%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -520,6 +520,7 @@
       bath:    { icon: '🛁', color: 'text-cyan-400' }
     };
 
+    const AUTO_WAKE_TYPES = new Set(['feed', 'poop', 'pee', 'vitamin', 'tummy', 'bath']);
     const SYNC_SERVER = 'https://ntfy.sh';
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const TUMMY_GOAL_SECONDS = 15 * 60;
@@ -866,28 +867,38 @@
       syncWithCloud();
     }
 
-    function logFeedWithAutoWake(note = '120 מ״ל') {
+    function logActionWithAutoWake(type, note = '', eventTs = null, durationSec = null) {
       const now = Date.now();
-      const autoWake = createWakeEventIfNeeded(now, true);
+      const targetTs = eventTs || now;
+      const autoWake = AUTO_WAKE_TYPES.has(type) ? createWakeEventIfNeeded(targetTs, true) : null;
 
-      const feedEv = {
-        id: makeEventId('f_'),
-        type: 'feed',
+      const ev = {
+        id: makeEventId(type.slice(0, 1) + '_'),
+        type,
         note,
         by: state.role,
-        ts: now,
+        ts: targetTs,
         updatedAt: now
       };
-      state.events.unshift(feedEv);
+      if (durationSec !== null && durationSec !== undefined) {
+        ev.durationSec = durationSec;
+      }
+
+      state.events.unshift(ev);
       saveLocal();
       render();
 
+      const baseMsg = `${TYPES[type].icon} ${t(type)}${note ? ' (' + note + ')' : ''}`;
       if (autoWake) {
-        showToast(`🍼 ${t('feed')} (${note}) + 😊 ${t('wake')} (${autoWake.note})`);
+        showToast(`${baseMsg} + 😊 ${t('wake')} (${autoWake.note})`);
       } else {
-        showToast(`🍼 ${t('feed')} (${note})`);
+        showToast(baseMsg);
       }
       syncWithCloud();
+    }
+
+    function logFeedWithAutoWake(note = '120 מ״ל') {
+      logActionWithAutoWake('feed', note);
     }
 
     function dismissSleepBanner() {
@@ -927,13 +938,16 @@
     function toggleTummyTimer() {
       const now = Date.now();
       if (!state.tummyStartTs) {
+        const autoWake = createWakeEventIfNeeded(now, true);
         state.tummyStartTs = now;
         state.tummyTimerUpdatedAt = now;
         localStorage.setItem('bt_tummy_start', String(state.tummyStartTs));
         localStorage.setItem('bt_tummy_updated', String(state.tummyTimerUpdatedAt));
         closeModal('tummyAlertPopupModal');
-        showToast(state.lang === 'en' ? '👶 Tummy time started (synced)' : '👶 טיימר זמן בטן התחיל (מסונכרן)');
+        saveLocal();
         render();
+        const startMsg = state.lang === 'en' ? '👶 Tummy time started (synced)' : '👶 טיימר זמן בטן התחיל (מסונכרן)';
+        showToast(autoWake ? `${startMsg} + 😊 ${t('wake')} (${autoWake.note})` : startMsg);
         syncWithCloud();
       } else {
         const elapsedSec = Math.max(1, Math.floor((now - state.tummyStartTs) / 1000));
@@ -1465,20 +1479,7 @@
     }
 
     function logEvent(type, note = '') {
-      const now = Date.now();
-      const ev = {
-        id: makeEventId(type.slice(0, 1) + '_'),
-        type,
-        note,
-        by: state.role,
-        ts: now,
-        updatedAt: now
-      };
-      state.events.unshift(ev);
-      saveLocal();
-      render();
-      showToast(`${TYPES[type].icon} ${t(type)}${note ? ' (' + note + ')' : ''}`);
-      syncWithCloud();
+      logActionWithAutoWake(type, note);
     }
 
     function openFeedNote() {
