@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
 
-  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%231e293b%27/%3E%3Ctext x=%7796%27 y=%77125%27 font-size=%77100%27 text-anchor=%77middle%27%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%7742%27 fill=%77%231e293b%27/%3E%3Ctext x=%7796%77 y=%77125%77 font-size=%77100%77 text-anchor=%77middle%77%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -33,6 +33,11 @@
     }
     .mic-listening {
       animation: micPulse 1.2s infinite ease-in-out;
+    }
+    .reorder-selected {
+      transform: scale(1.02);
+      box-shadow: 0 0 0 3px #38bdf8, 0 14px 28px -6px rgba(14, 165, 233, 0.45);
+      z-index: 20;
     }
   </style>
 </head>
@@ -124,56 +129,20 @@
     <!-- רשת כרטיסי סיכום -->
     <section class="grid grid-cols-2 gap-2.5 mb-5" id="summaryGrid"></section>
 
-    <!-- כפתורי פעולה ראשיים -->
-    <section class="grid grid-cols-2 gap-3 mb-6">
-      <div class="relative">
-        <button id="btnFeed" onclick="logFeedWithAutoWake('120 מ״ל')" class="btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-950/40 flex flex-col items-center justify-center gap-0.5 transition">
-          <span class="text-3xl">🍼</span>
-          <span class="font-bold text-lg" id="btnFeedLabel">אוכל</span>
-          <span class="text-xs text-sky-100/90 font-medium" id="btnFeedSub">120 מ״ל</span>
-        </button>
-        <button id="btnFeedCustom" onclick="openFeedNote()" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 text-white text-xs font-medium backdrop-blur-sm">
-          + פרט
-        </button>
+    <!-- סרגל מצב הזזה בלחיצה ארוכה -->
+    <div id="reorderBar" class="hidden mb-3 p-3 rounded-2xl bg-sky-950/80 border-2 border-sky-400 items-center justify-between gap-2 shadow-lg">
+      <div class="min-w-0">
+        <div class="text-xs font-bold text-sky-300" id="reorderBarTitle">מצב הזזת כפתורים פעיל</div>
+        <div class="text-[11px] text-slate-200 truncate" id="reorderBarSub">לחצו על חץ או גררו כפתור לשינוי מיקום</div>
       </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="resetButtonOrder()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold" id="resetOrderBtn">איפוס</button>
+        <button type="button" onclick="finishReorderMode()" class="px-3 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold" id="finishReorderBtn">סיים הזזה</button>
+      </div>
+    </div>
 
-      <button id="btnPoop" onclick="logEvent('poop')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-lg shadow-orange-950/40 flex flex-col items-center justify-center gap-1 transition">
-        <span class="text-3xl">💩</span>
-        <span class="font-bold text-lg" id="btnPoopLabel">קקי</span>
-      </button>
-
-      <button id="btnPee" onclick="logEvent('pee')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-950/40 flex flex-col items-center justify-center gap-1 transition">
-        <span class="text-3xl">💧</span>
-        <span class="font-bold text-lg" id="btnPeeLabel">פיפי</span>
-      </button>
-
-      <button id="vitaminBtn" onclick="logEvent('vitamin')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg shadow-indigo-950/40 flex flex-col items-center justify-center gap-1 transition">
-        <span class="text-3xl">💊</span>
-        <span class="font-bold text-lg" id="btnVitaminLabel">ויטמין</span>
-      </button>
-
-      <button id="btnSleep" onclick="logEvent('sleep')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg shadow-violet-950/40 flex flex-col items-center justify-center gap-1 transition">
-        <span class="text-3xl">😴</span>
-        <span class="font-bold text-lg" id="btnSleepLabel">נרדם</span>
-      </button>
-
-      <button id="btnWake" onclick="logWakeUp()" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white shadow-lg shadow-amber-950/40 flex flex-col items-center justify-center gap-0.5 transition">
-        <span class="text-3xl">😊</span>
-        <span class="font-bold text-lg" id="btnWakeLabel">התעורר</span>
-        <span class="text-xs text-amber-100 font-medium" id="wakeSubText">חשב זמן שינה</span>
-      </button>
-
-      <button id="tummyBtn" onclick="toggleTummyTimer()" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 flex flex-col items-center justify-center gap-0.5 transition">
-        <span class="text-3xl" id="tummyIcon">👶</span>
-        <span class="font-bold text-lg" id="tummyLabel">זמן בטן</span>
-        <span class="text-xs text-pink-100 font-mono font-semibold" id="tummySub">התחל טיימר</span>
-      </button>
-
-      <button id="btnBath" onclick="logEvent('bath')" class="btn-press h-28 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-lg shadow-cyan-950/40 flex flex-col items-center justify-center gap-1 transition">
-        <span class="text-3xl">🛁</span>
-        <span class="font-bold text-lg" id="btnBathLabel">זמן מקלחת</span>
-      </button>
-    </section>
+    <!-- כפתורי פעולה ראשיים (נבנים דינמית לפי buttonOrder ותומכים בלחיצה ארוכה להזזה) -->
+    <section class="grid grid-cols-2 gap-3 mb-6" id="actionButtonsGrid"></section>
 
     <!-- היסטוריית פעילות -->
     <section>
@@ -201,7 +170,7 @@
         <div class="text-sm font-bold text-white mt-0.5" id="voiceTranscriptText">—</div>
       </div>
 
-      <div id="voiceParsedBox" class="hidden p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-200 mb-3" id="voiceParsedBox"></div>
+      <div id="voiceParsedBox" class="hidden p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-200 mb-3"></div>
 
       <div id="voiceConfirmRow" class="hidden gap-2 mb-2">
         <button type="button" onclick="confirmParsedVoiceCommand()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white text-sm btn-press" id="voiceConfirmBtn">
@@ -487,6 +456,12 @@
         tummy: 'זמן בטן',
         tummyStart: 'התחל טיימר',
         bath: 'זמן מקלחת',
+        reorderBarTitle: 'מצב הזזת כפתורים פעיל',
+        reorderBarSub: 'לחצו על חץ או גררו כפתור לשינוי מיקום',
+        resetOrderBtn: 'איפוס',
+        finishReorderBtn: 'סיים הזזה',
+        orderSaved: 'סדר הכפתורים נשמר ✓',
+        orderReset: 'סדר הכפתורים אופס לברירת המחדל',
         bmi: 'מדד BMI',
         setBmiLabel: 'מדד BMI (ניתן לעריכה)',
         setBmiProfileBtn: 'משקל/גובה',
@@ -581,6 +556,12 @@
         tummy: 'Tummy Time',
         tummyStart: 'Start timer',
         bath: 'Bath Time',
+        reorderBarTitle: 'Button Reorder Mode Active',
+        reorderBarSub: 'Tap an arrow or drag a button to move it',
+        resetOrderBtn: 'Reset',
+        finishReorderBtn: 'Done',
+        orderSaved: 'Button order saved ✓',
+        orderReset: 'Button order reset to default',
         bmi: 'BMI Index',
         setBmiLabel: 'BMI Index (Editable)',
         setBmiProfileBtn: 'Weight/Height',
@@ -658,6 +639,7 @@
       bath:    { icon: '🛁', color: 'text-cyan-400' }
     };
 
+    const DEFAULT_BUTTON_ORDER = ['feed', 'poop', 'pee', 'vitamin', 'sleep', 'wake', 'tummy', 'bath'];
     const AUTO_WAKE_TYPES = new Set(['feed', 'poop', 'pee', 'vitamin', 'tummy', 'bath']);
     const SYNC_SERVER = 'https://ntfy.sh';
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
@@ -677,6 +659,21 @@
       } catch (e) {}
     })();
 
+    function normalizeButtonOrder(rawOrder) {
+      const validSet = new Set(DEFAULT_BUTTON_ORDER);
+      const cleaned = Array.isArray(rawOrder)
+        ? rawOrder.filter(k => validSet.has(k))
+        : [];
+      const seen = new Set(cleaned);
+      DEFAULT_BUTTON_ORDER.forEach(k => {
+        if (!seen.has(k)) {
+          cleaned.push(k);
+          seen.add(k);
+        }
+      });
+      return cleaned;
+    }
+
     let state = {
       events: JSON.parse(localStorage.getItem('bt_events') || '[]'),
       deletedIds: JSON.parse(localStorage.getItem('bt_deleted_ids') || '[]'),
@@ -688,6 +685,8 @@
       tummyAlert: localStorage.getItem('bt_tummy_alert') !== 'false',
       tummyStartTs: Number(localStorage.getItem('bt_tummy_start') || '0') || null,
       tummyTimerUpdatedAt: Number(localStorage.getItem('bt_tummy_updated') || '0'),
+      buttonOrder: normalizeButtonOrder(JSON.parse(localStorage.getItem('bt_button_order') || 'null')),
+      buttonOrderUpdatedAt: Number(localStorage.getItem('bt_button_order_updated') || '0'),
       profile: JSON.parse(localStorage.getItem('bt_profile') || '{"birthDate":"","weightKg":"","heightCm":"","logs":[],"updatedAt":0}')
     };
 
@@ -705,8 +704,295 @@
     let pendingVoiceAction = null;
     let voiceAutoTimer = null;
 
+    // מצב הזזה בלחיצה ארוכה בין שורות
+    let reorderedButtonKey = null;
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let draggedButtonKey = null;
+
     function t(key) {
       return (I18N[state.lang] && I18N[state.lang][key]) || I18N.he[key] || key;
+    }
+
+    function persistButtonOrder(notifySync = true) {
+      state.buttonOrder = normalizeButtonOrder(state.buttonOrder);
+      state.buttonOrderUpdatedAt = Date.now();
+      localStorage.setItem('bt_button_order', JSON.stringify(state.buttonOrder));
+      localStorage.setItem('bt_button_order_updated', String(state.buttonOrderUpdatedAt));
+      if (notifySync) syncWithCloud();
+    }
+
+    function enterReorderMode(key) {
+      if (!DEFAULT_BUTTON_ORDER.includes(key)) return;
+      reorderedButtonKey = key;
+      longPressTriggered = true;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(35); } catch (e) {}
+      }
+      renderActionButtons();
+      showToast(state.lang === 'en'
+        ? `Moving "${t(key)}" — use arrows or drag`
+        : `הזזת "${t(key)}" — לחצו על החצים או גררו לשורה הרצויה`);
+    }
+
+    function moveButtonByOffset(key, delta) {
+      const idx = state.buttonOrder.indexOf(key);
+      if (idx === -1) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= state.buttonOrder.length) return;
+      const next = [...state.buttonOrder];
+      const [moved] = next.splice(idx, 1);
+      next.splice(targetIdx, 0, moved);
+      state.buttonOrder = next;
+      reorderedButtonKey = key;
+      persistButtonOrder(true);
+      renderActionButtons();
+    }
+
+    function moveButtonToTarget(sourceKey, targetKey) {
+      if (!sourceKey || !targetKey || sourceKey === targetKey) return;
+      const next = [...state.buttonOrder];
+      const fromIdx = next.indexOf(sourceKey);
+      const toIdx = next.indexOf(targetKey);
+      if (fromIdx === -1 || toIdx === -1) return;
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      state.buttonOrder = next;
+      reorderedButtonKey = sourceKey;
+      persistButtonOrder(true);
+      renderActionButtons();
+    }
+
+    function finishReorderMode() {
+      reorderedButtonKey = null;
+      draggedButtonKey = null;
+      renderActionButtons();
+      showToast(t('orderSaved'));
+    }
+
+    function resetButtonOrder() {
+      state.buttonOrder = [...DEFAULT_BUTTON_ORDER];
+      reorderedButtonKey = null;
+      draggedButtonKey = null;
+      persistButtonOrder(true);
+      renderActionButtons();
+      showToast(t('orderReset'));
+    }
+
+    function attachLongPressHandlers(el, key) {
+      const clearTimer = () => {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest('[data-reorder-ctrl="1"]')) return;
+        longPressTriggered = false;
+        clearTimer();
+        longPressTimer = setTimeout(() => {
+          enterReorderMode(key);
+        }, 500);
+      });
+
+      el.addEventListener('pointerup', clearTimer);
+      el.addEventListener('pointercancel', clearTimer);
+      el.addEventListener('pointerleave', clearTimer);
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        enterReorderMode(key);
+      });
+
+      // תמיכה בגרירה כשנמצאים במצב הזזה
+      el.draggable = true;
+      el.addEventListener('dragstart', (e) => {
+        if (reorderedButtonKey !== key) {
+          reorderedButtonKey = key;
+        }
+        draggedButtonKey = key;
+        try { e.dataTransfer.setData('text/plain', key); } catch (err) {}
+      });
+      el.addEventListener('dragover', (e) => {
+        if (reorderedButtonKey || draggedButtonKey) {
+          e.preventDefault();
+        }
+      });
+      el.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const source = draggedButtonKey || reorderedButtonKey;
+        if (source && source !== key) {
+          moveButtonToTarget(source, key);
+        }
+        draggedButtonKey = null;
+      });
+    }
+
+    function handlePrimaryButtonClick(key) {
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        return;
+      }
+      if (reorderedButtonKey) {
+        if (reorderedButtonKey === key) {
+          finishReorderMode();
+        } else {
+          moveButtonToTarget(reorderedButtonKey, key);
+        }
+        return;
+      }
+
+      if (key === 'feed') logFeedWithAutoWake('120 מ״ל');
+      else if (key === 'wake') logWakeUp();
+      else if (key === 'tummy') toggleTummyTimer();
+      else logEvent(key);
+    }
+
+    function renderActionButtons() {
+      const grid = document.getElementById('actionButtonsGrid');
+      const reorderBar = document.getElementById('reorderBar');
+      const isReordering = Boolean(reorderedButtonKey);
+
+      if (isReordering) {
+        reorderBar.classList.remove('hidden');
+        reorderBar.classList.add('flex');
+        document.getElementById('reorderBarTitle').textContent = `${t('reorderBarTitle')} • ${t(reorderedButtonKey)}`;
+        document.getElementById('reorderBarSub').textContent = t('reorderBarSub');
+        document.getElementById('resetOrderBtn').textContent = t('resetOrderBtn');
+        document.getElementById('finishReorderBtn').textContent = t('finishReorderBtn');
+      } else {
+        reorderBar.classList.add('hidden');
+        reorderBar.classList.remove('flex');
+      }
+
+      const isHe = state.lang === 'he';
+      const sec24 = getLast24hTummySeconds();
+      const min24 = Math.floor(sec24 / 60);
+      const openSleep = getOpenSleepEvent();
+      const wakeSubLabel = openSleep
+        ? (isHe ? `ישן כבר ${formatSleepDuration(Math.max(0, Math.floor((Date.now() - openSleep.ts) / 1000)))}` : `Asleep ${formatSleepDuration(Math.max(0, Math.floor((Date.now() - openSleep.ts) / 1000)))}`)
+        : t('wakeCalc');
+
+      const vitaminAlertActive = shouldAlertVitamin();
+      const tummyDeficit = shouldAlertTummy();
+
+      grid.innerHTML = '';
+
+      state.buttonOrder.forEach((key, idx) => {
+        const isSelected = reorderedButtonKey === key;
+        const canMoveUp = idx > 0;
+        const canMoveDown = idx < state.buttonOrder.length - 1;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = `relative rounded-2xl transition ${isSelected ? 'reorder-selected' : ''}`;
+        wrapper.dataset.actionKey = key;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `btn_${key}`;
+
+        if (key === 'feed') {
+          btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-950/40 flex flex-col items-center justify-center gap-0.5 transition';
+          btn.innerHTML = `
+            <span class="text-3xl">🍼</span>
+            <span class="font-bold text-lg">${t('feed')}</span>
+            <span class="text-xs text-sky-100/90 font-medium">${isHe ? '120 מ״ל' : '120 ml'}</span>
+          `;
+
+          const customBtn = document.createElement('button');
+          customBtn.type = 'button';
+          customBtn.dataset.reorderCtrl = '1';
+          customBtn.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 text-white text-xs font-medium backdrop-blur-sm z-10';
+          customBtn.textContent = t('feedCustom');
+          customBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (!reorderedButtonKey) openFeedNote();
+          };
+          wrapper.appendChild(customBtn);
+        } else if (key === 'poop') {
+          btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-lg shadow-orange-950/40 flex flex-col items-center justify-center gap-1 transition';
+          btn.innerHTML = `<span class="text-3xl">💩</span><span class="font-bold text-lg">${t('poop')}</span>`;
+        } else if (key === 'pee') {
+          btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-emerald-950/40 flex flex-col items-center justify-center gap-1 transition';
+          btn.innerHTML = `<span class="text-3xl">💧</span><span class="font-bold text-lg">${t('pee')}</span>`;
+        } else if (key === 'vitamin') {
+          btn.className = `btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg shadow-indigo-950/40 flex flex-col items-center justify-center gap-1 transition ${vitaminAlertActive ? 'vitamin-blink ring-2 ring-amber-400' : ''}`;
+          btn.innerHTML = `<span class="text-3xl">💊</span><span class="font-bold text-lg">${t('vitamin')}</span>`;
+        } else if (key === 'sleep') {
+          btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-lg shadow-violet-950/40 flex flex-col items-center justify-center gap-1 transition';
+          btn.innerHTML = `<span class="text-3xl">😴</span><span class="font-bold text-lg">${t('sleep')}</span>`;
+        } else if (key === 'wake') {
+          btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white shadow-lg shadow-amber-950/40 flex flex-col items-center justify-center gap-0.5 transition';
+          btn.innerHTML = `
+            <span class="text-3xl">😊</span>
+            <span class="font-bold text-lg">${t('wake')}</span>
+            <span class="text-xs text-amber-100 font-medium">${wakeSubLabel}</span>
+          `;
+        } else if (key === 'tummy') {
+          if (state.tummyStartTs) {
+            btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-950/50 ring-2 ring-emerald-300 flex flex-col items-center justify-center gap-0.5 transition';
+            btn.innerHTML = `
+              <span class="text-3xl">👶</span>
+              <span class="font-bold text-lg">${t('tummy')}</span>
+              <span class="text-xs text-pink-100 font-mono font-semibold">${formatStopwatch(getActiveTummySeconds())} • ${isHe ? 'עצור' : 'Stop'}</span>
+            `;
+          } else {
+            btn.className = `btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 ${tummyDeficit ? 'ring-2 ring-rose-300' : ''} flex flex-col items-center justify-center gap-0.5 transition`;
+            btn.innerHTML = `
+              <span class="text-3xl">👶</span>
+              <span class="font-bold text-lg">${t('tummy')}</span>
+              <span class="text-xs text-pink-100 font-mono font-semibold">${min24}/15 ${isHe ? 'דק׳ (24ש׳)' : 'min (24h)'}</span>
+            `;
+          }
+        } else if (key === 'bath') {
+          btn.className = 'btn-press w-full h-28 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-lg shadow-cyan-950/40 flex flex-col items-center justify-center gap-1 transition';
+          btn.innerHTML = `<span class="text-3xl">🛁</span><span class="font-bold text-lg">${t('bath')}</span>`;
+        }
+
+        btn.onclick = () => handlePrimaryButtonClick(key);
+        attachLongPressHandlers(wrapper, key);
+        wrapper.appendChild(btn);
+
+        if (isSelected) {
+          const ctrlBar = document.createElement('div');
+          ctrlBar.dataset.reorderCtrl = '1';
+          ctrlBar.className = 'absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1 bg-slate-950/90 border border-sky-400/70 rounded-xl px-1.5 py-1 z-20';
+
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.dataset.reorderCtrl = '1';
+          prevBtn.disabled = !canMoveUp;
+          prevBtn.className = `px-2 py-0.5 rounded-lg text-xs font-bold ${canMoveUp ? 'bg-sky-500/25 text-sky-200 hover:bg-sky-500/40' : 'opacity-30 text-slate-500'}`;
+          prevBtn.textContent = '▲';
+          prevBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveButtonByOffset(key, -1);
+          };
+
+          const badge = document.createElement('span');
+          badge.dataset.reorderCtrl = '1';
+          badge.className = 'text-[10px] font-bold text-sky-300 truncate px-1';
+          badge.textContent = `#${idx + 1}`;
+
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.dataset.reorderCtrl = '1';
+          nextBtn.disabled = !canMoveDown;
+          nextBtn.className = `px-2 py-0.5 rounded-lg text-xs font-bold ${canMoveDown ? 'bg-sky-500/25 text-sky-200 hover:bg-sky-500/40' : 'opacity-30 text-slate-500'}`;
+          nextBtn.textContent = '▼';
+          nextBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveButtonByOffset(key, 1);
+          };
+
+          ctrlBar.appendChild(prevBtn);
+          ctrlBar.appendChild(badge);
+          ctrlBar.appendChild(nextBtn);
+          wrapper.appendChild(ctrlBar);
+        }
+
+        grid.appendChild(wrapper);
+      });
     }
 
     function parseVoiceCommand(rawText) {
@@ -1126,17 +1412,6 @@
       document.getElementById('vitaminBannerBtn').textContent = t('vitBannerBtn');
       document.getElementById('lastSleepBannerTitle').textContent = t('lastSleepTitle');
       document.getElementById('dismissSleepBtn').textContent = t('close');
-
-      document.getElementById('btnFeedLabel').textContent = t('feed');
-      document.getElementById('btnFeedSub').textContent = isHe ? '120 מ״ל' : '120 ml';
-      document.getElementById('btnFeedCustom').textContent = t('feedCustom');
-      document.getElementById('btnPoopLabel').textContent = t('poop');
-      document.getElementById('btnPeeLabel').textContent = t('pee');
-      document.getElementById('btnVitaminLabel').textContent = t('vitamin');
-      document.getElementById('btnSleepLabel').textContent = t('sleep');
-      document.getElementById('btnWakeLabel').textContent = t('wake');
-      document.getElementById('tummyLabel').textContent = t('tummy');
-      document.getElementById('btnBathLabel').textContent = t('bath');
 
       document.getElementById('historyHeader').textContent = t('historyTitle');
       document.getElementById('refreshBtn').textContent = t('refreshNow');
@@ -1827,6 +2102,8 @@
       localStorage.setItem('bt_events', JSON.stringify(state.events));
       localStorage.setItem('bt_deleted_ids', JSON.stringify(state.deletedIds || []));
       localStorage.setItem('bt_profile', JSON.stringify(state.profile));
+      localStorage.setItem('bt_button_order', JSON.stringify(normalizeButtonOrder(state.buttonOrder)));
+      localStorage.setItem('bt_button_order_updated', String(state.buttonOrderUpdatedAt || 0));
     }
 
     function getTopicName() {
@@ -1864,6 +2141,8 @@
         let latestMergedProfile = { ...state.profile };
         let latestTummyStartTs = state.tummyStartTs;
         let latestTummyUpdatedAt = state.tummyTimerUpdatedAt || 0;
+        let latestOrder = state.buttonOrder;
+        let latestOrderUpdatedAt = state.buttonOrderUpdatedAt || 0;
 
         for (const line of lines) {
           try {
@@ -1882,6 +2161,10 @@
               latestTummyUpdatedAt = Number(payload.tummyTimer.updatedAt);
               latestTummyStartTs = payload.tummyTimer.startTs ? Number(payload.tummyTimer.startTs) : null;
             }
+            if (Array.isArray(payload.buttonOrder) && Number(payload.buttonOrderUpdatedAt || 0) > latestOrderUpdatedAt) {
+              latestOrderUpdatedAt = Number(payload.buttonOrderUpdatedAt);
+              latestOrder = normalizeButtonOrder(payload.buttonOrder);
+            }
           } catch (innerErr) {
             // דילוג על שורה שאינה נתוני סנכרון
           }
@@ -1891,6 +2174,13 @@
         state.deletedIds = allRemoteDeleted;
         state.events = mergeEvents(state.events, allRemoteEvents, deletedSet);
         state.profile = latestMergedProfile;
+
+        if (latestOrderUpdatedAt > (state.buttonOrderUpdatedAt || 0)) {
+          state.buttonOrder = latestOrder;
+          state.buttonOrderUpdatedAt = latestOrderUpdatedAt;
+          localStorage.setItem('bt_button_order', JSON.stringify(state.buttonOrder));
+          localStorage.setItem('bt_button_order_updated', String(state.buttonOrderUpdatedAt));
+        }
 
         if (latestTummyUpdatedAt > (state.tummyTimerUpdatedAt || 0)) {
           state.tummyTimerUpdatedAt = latestTummyUpdatedAt;
@@ -1935,6 +2225,8 @@
           by: state.role,
           events: compactEvents(state.events),
           deletedIds: (state.deletedIds || []).slice(-40),
+          buttonOrder: normalizeButtonOrder(state.buttonOrder),
+          buttonOrderUpdatedAt: state.buttonOrderUpdatedAt || 0,
           tummyTimer: {
             startTs: state.tummyStartTs || null,
             updatedAt: state.tummyTimerUpdatedAt || 0
@@ -2173,36 +2465,9 @@
       return isToday ? time : `${d.getDate()}/${d.getMonth() + 1} ${time}`;
     }
 
-    function renderTummyButton() {
-      const btn = document.getElementById('tummyBtn');
-      const sub = document.getElementById('tummySub');
-      const sec24 = getLast24hTummySeconds();
-      const min24 = Math.floor(sec24 / 60);
-      if (state.tummyStartTs) {
-        btn.className = 'btn-press h-28 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-950/50 ring-2 ring-emerald-300 flex flex-col items-center justify-center gap-0.5 transition';
-        sub.textContent = `${formatStopwatch(getActiveTummySeconds())} • ${state.lang === 'en' ? 'Stop' : 'עצור'}`;
-      } else {
-        const deficit = shouldAlertTummy();
-        btn.className = `btn-press h-28 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-pink-950/40 ${deficit ? 'ring-2 ring-rose-300' : ''} flex flex-col items-center justify-center gap-0.5 transition`;
-        sub.textContent = `${min24}/15 ${state.lang === 'en' ? 'min (24h)' : 'דק׳ (24ש׳)'}`;
-      }
-    }
-
-    function renderWakeSubtext() {
-      const wakeSub = document.getElementById('wakeSubText');
-      const openSleep = getOpenSleepEvent();
-      if (openSleep) {
-        const sec = Math.max(0, Math.floor((Date.now() - openSleep.ts) / 1000));
-        wakeSub.textContent = state.lang === 'en' ? `Asleep ${formatSleepDuration(sec)}` : `ישן כבר ${formatSleepDuration(sec)}`;
-      } else {
-        wakeSub.textContent = t('wakeCalc');
-      }
-    }
-
     function render() {
       document.getElementById('currentUserBadge').textContent = state.role === 'אבא' ? t('dad') : t('mom');
-      renderTummyButton();
-      renderWakeSubtext();
+      renderActionButtons();
 
       const cardBg = state.dark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm';
       const subText = state.dark ? 'text-slate-400' : 'text-slate-500';
@@ -2219,17 +2484,14 @@
         : t('knowChildSub');
 
       const banner = document.getElementById('vitaminAlertBanner');
-      const vitaminBtn = document.getElementById('vitaminBtn');
       const alertActive = shouldAlertVitamin();
 
       if (alertActive) {
         banner.classList.remove('hidden');
         banner.classList.add('flex');
-        vitaminBtn.classList.add('vitamin-blink', 'ring-2', 'ring-amber-400');
       } else {
         banner.classList.add('hidden');
         banner.classList.remove('flex');
-        vitaminBtn.classList.remove('vitamin-blink', 'ring-2', 'ring-amber-400');
         closeModal('vitaminPopupModal');
       }
 
