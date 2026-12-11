@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="סטטוס מעקב עבור אורי" />
-  <title id="docTitle">סטטוס מעקב עבור אורי</title>
+  <meta name="apple-mobile-web-app-title" content="קטנצ׳ק - מעקב עבור אורי" />
+  <title id="docTitle">קטנצ׳ק • מעקב עבור אורי</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231e293b'/%3E%3Ctext x='96' y='125' font-size='100' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E" />
 
-  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%77192%77 height=%77192%77 rx=%7742%77 fill=%77%231e293b%77/%3E%3Ctext x=%7796%77 y=%77125%77 font-size=%77100%77 text-anchor=%77middle%77%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"%D7%A7%D7%98%D7%A0%D7%A6%27%D7%A7%20-%20%D7%9E%D7%A2%D7%A7%D7%91%20%D7%A2%D7%91%D7%95%D7%A8%20%D7%90%D7%95%D7%A8%D7%99","short_name":"%D7%A7%D7%98%D7%A0%D7%A6%27%D7%A7","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%770 0 192 192%77%3E%3Crect width=%77192%77 height=%77192%77 rx=%7742%77 fill=%77%231e293b%77/%3E%3Ctext x=%7796%77 y=%77125%77 font-size=%77100%77 text-anchor=%77middle%77%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -63,7 +63,7 @@
     <header class="flex items-center justify-between mb-3 pt-1 gap-2">
       <div class="min-w-0">
         <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-1.5 truncate">
-          <span>🍼</span> <span id="appTitleText">סטטוס מעקב עבור אורי</span>
+          <span>🍼</span> <span id="appTitleText">קטנצ׳ק • עבור אורי</span>
         </h1>
         <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
@@ -112,7 +112,7 @@
       </div>
     </section>
 
-    <!-- באנר נעילת בטיחות תרופות / חום פעיל (מוצג אוטומטית כשיש תרופה בטווח 4 שעות או חום) -->
+    <!-- באנר נעילת בטיחות תרופות / חום פעיל -->
     <section id="medSafetyBanner" class="hidden mb-3 p-3 rounded-2xl border transition-all"></section>
 
     <!-- סרגל גישה מהירה: פרופיל הילד + דוח גדילה וייצוא לאקסל -->
@@ -146,7 +146,7 @@
         </div>
         <p class="text-xs text-slate-200 mt-0.5 leading-relaxed" id="milestoneText">הזינו תאריך לידה בפרופיל הילד לקבלת תובנות מותאמות גיל וקפיצות גדילה.</p>
         <div class="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
-          <span>🔒</span> <span id="privacyMicroBadge">ללא מכירת מידע • מסונכרן לקוד המשפחה שלכם בלבד</span>
+          <span>🔒</span> <span id="privacyMicroBadge">קטנצ׳ק • ללא מכירת מידע • מסונכרן לקוד המשפחה שלכם בלבד</span>
         </div>
       </div>
     </section>
@@ -275,7 +275,6 @@
 
       <!-- אזור תרופות (כולל נעילת בטיחות כפולה וחישוב מינון לפי משקל) -->
       <div id="healthSectionMed" class="space-y-3">
-        <!-- התראת נעילת בטיחות פעילה -->
         <div id="medLockWarningBox" class="hidden p-3 rounded-xl bg-red-950/80 border-2 border-red-500 text-red-100">
           <div class="flex items-center gap-2 font-extrabold text-sm text-red-300 mb-1">
             <span>🔒</span> <span id="medLockWarningTitle">נעילת בטיחות פעילה — חשש למנה כפולה!</span>
@@ -647,7 +646,7 @@
   <script>
     const I18N = {
       he: {
-        appTitle: 'סטטוס מעקב עבור אורי',
+        appTitle: 'קטנצ׳ק • עבור אורי',
         langSwitch: 'EN',
         settings: '⚙️ הגדרות',
         synced: 'מחובר ומסונכרן',
@@ -660,7 +659,7 @@
         growthReport: 'דוח גדילה ואקסל',
         growthReportSub: 'יומי • שבועי • חודשי',
         milestoneTitle: 'תובנת גיל והתפתחות',
-        privacyMicroBadge: 'ללא מכירת מידע • מסונכרן לקוד המשפחה שלכם בלבד',
+        privacyMicroBadge: 'קטנצ׳ק • ללא מכירת מידע • מסונכרן לקוד המשפחה שלכם בלבד',
         vitBanner: 'תזכורת: לא ניתן ויטמין ב-24 השעות האחרונות!',
         vitBannerBtn: 'רשום ויטמין',
         lastSleepTitle: 'סה״כ זמן שינה אחרון',
@@ -702,8 +701,8 @@
         historySelectedToast: 'שורה נבחרה — גררו או לחצו על "החלף" בשורה אחרת',
         historySwappedToast: 'השורות הוחלפו וסונכרנו ✓',
         refreshNow: 'רענן עכשיו ↻',
-        emptyHistory: 'עדיין אין פעילות מתועדת. לחצו על אחד הכפתורים למעלה!',
-        voiceTitle: 'הזנה קולית',
+        emptyHistory: 'עדיין אין פעילות מתועדת בקטנצ׳ק. לחצו על אחד הכפתורים למעלה!',
+        voiceTitle: 'הזנה קולית • קטנצ׳ק',
         voiceHint: 'אמרו למשל: ״אכל 140 מ״ל״, ״קקי״, ״פיפי״, ״ויטמין״, ״נרדם״, ״התעורר״ או ״זמן בטן״',
         voiceListening: 'מאזין...',
         voiceNotSupported: 'הזנה קולית אינה נתמכת בדפדפן זה',
@@ -740,12 +739,12 @@
         delete: 'מחק',
         editSub: 'עדכון שעה או מחיקת רישום שגוי',
         editTime: 'שעה ותאריך',
-        setTitle: 'הגדרות וסנכרון זוגי ⚙️',
+        setTitle: 'הגדרות קטנצ׳ק וסנכרון זוגי ⚙️',
         setRole: 'מי מתעד במכשיר הזה?',
         setCode: 'קוד משפחה משותף (לסנכרון בין המכשירים)',
         setCodeSub: 'הזינו את אותו הקוד בדיוק בשני הטלפונים:',
         copy: 'העתק',
-        shareWaText: 'שלח קישור הצטרפות מהיר בוואטסאפ',
+        shareWaText: 'שלח קישור הצטרפות לקטנצ׳ק בוואטסאפ',
         testSync: 'בדיקת חיבור סנכרון',
         setVitTitle: 'התראת ויטמין (24 שעות) 💊',
         setVitSub: 'הודעה קופצת, צפצוף והבהוב אם לא נלחץ',
@@ -754,7 +753,7 @@
         saveSync: 'שמור וסנכרן'
       },
       en: {
-        appTitle: 'Tracking Status for Ori',
+        appTitle: 'KatanCheck • Ori',
         langSwitch: 'עב',
         settings: '⚙️ Settings',
         synced: 'Connected & Synced',
@@ -767,7 +766,7 @@
         growthReport: 'Growth Report & Excel',
         growthReportSub: 'Daily • Weekly • Monthly',
         milestoneTitle: 'Age & Development Insight',
-        privacyMicroBadge: 'No data sold • Synced strictly to your private family code',
+        privacyMicroBadge: 'KatanCheck • No data sold • Synced strictly to your private family code',
         vitBanner: 'Reminder: Vitamin not given in the last 24h!',
         vitBannerBtn: 'Log Vitamin',
         lastSleepTitle: 'Last Sleep Duration',
@@ -809,8 +808,8 @@
         historySelectedToast: 'Row selected — drag or tap "Swap" on another row',
         historySwappedToast: 'Rows swapped & synced ✓',
         refreshNow: 'Refresh ↻',
-        emptyHistory: 'No activity logged yet. Tap any button above!',
-        voiceTitle: 'Voice Input',
+        emptyHistory: 'No activity logged yet in KatanCheck. Tap any button above!',
+        voiceTitle: 'Voice Input • KatanCheck',
         voiceHint: 'Say e.g.: "Feed 140 ml", "Poop", "Pee", "Vitamin", "Sleep", "Wake" or "Tummy time"',
         voiceListening: 'Listening...',
         voiceNotSupported: 'Voice recognition is not supported in this browser',
@@ -847,12 +846,12 @@
         delete: 'Delete',
         editSub: 'Update time or delete entry',
         editTime: 'Date & Time',
-        setTitle: 'Settings & Couple Sync ⚙️',
+        setTitle: 'KatanCheck Settings & Sync ⚙️',
         setRole: 'Who is logging on this device?',
         setCode: 'Shared Family Code (Device Sync)',
         setCodeSub: 'Enter the exact same code on both phones:',
         copy: 'Copy',
-        shareWaText: 'Send Quick Invite Link via WhatsApp',
+        shareWaText: 'Send KatanCheck Invite Link via WhatsApp',
         testSync: 'Test Sync Connection',
         setVitTitle: 'Vitamin Alert (24 Hours) 💊',
         setVitSub: 'Popup, beep & flash if not logged',
@@ -880,7 +879,7 @@
     const SYNC_SERVER = 'https://ntfy.sh';
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const TUMMY_GOAL_SECONDS = 15 * 60;
-    const MED_LOCK_HOURS = 4; // נעילת בטיחות ל-4 שעות בין מנות למניעת מינון כפול
+    const MED_LOCK_HOURS = 4;
 
     (function ingestInviteParams() {
       try {
@@ -900,7 +899,7 @@
       events: JSON.parse(localStorage.getItem('bt_events') || '[]'),
       deletedIds: JSON.parse(localStorage.getItem('bt_deleted_ids') || '[]'),
       role: localStorage.getItem('bt_role') || 'אבא',
-      familyCode: localStorage.getItem('bt_family') || ('BABY-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
+      familyCode: localStorage.getItem('bt_family') || ('KATAN-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
       dark: localStorage.getItem('bt_dark') !== 'false',
       lang: localStorage.getItem('bt_lang') || 'he',
       vitaminAlert: localStorage.getItem('bt_vitamin_alert') !== 'false',
@@ -921,12 +920,10 @@
     let audioCtx = null;
     let isSyncing = false;
 
-    // מצב הזנה קולית
     let recognition = null;
     let pendingVoiceAction = null;
     let voiceAutoTimer = null;
 
-    // מצב Select Row -> Drag & Replace בתוך היסטוריית הפעילות
     let selectedHistoryId = null;
     let historyDropTargetId = null;
     let historyLongPressTimer = null;
@@ -985,7 +982,6 @@
       barEl.style.width = `${pct}%`;
 
       if (remainingMs <= 0) {
-        // הגיע או עבר זמן הארוחה -> רעב!
         const overMin = Math.floor(Math.abs(remainingMs) / 60000);
         const overTxt = overMin < 1
           ? (isHe ? 'עכשיו!' : 'Now!')
@@ -1000,7 +996,6 @@
           ? '<span class="text-rose-400 font-bold">🍼 סבירות גבוהה לרעב (הגיע זמן הארוחה)</span>'
           : '<span class="text-rose-400 font-bold">🍼 High chance of hunger (Feeding due)</span>';
       } else if (remainingMs <= 30 * 60 * 1000) {
-        // פחות מ-30 דקות לארוחה -> מתקרב לרעב
         const remMin = Math.ceil(remainingMs / 60000);
         cardEl.className = `mb-3 p-3.5 rounded-2xl border border-amber-400/70 ${state.dark ? 'bg-amber-950/25' : 'bg-amber-50'} transition-all`;
         iconEl.textContent = '⏳';
@@ -1011,7 +1006,6 @@
           ? '<span class="text-amber-300 font-semibold">⚠️ מתקרב לזמן הארוחה — סימני רעב ראשונים</span>'
           : '<span class="text-amber-300 font-semibold">⚠️ Approaching mealtime — early hunger cues</span>';
       } else {
-        // עדיין בטווח השובע -> אם בוכה, כנראה עייפות / גזים / חיתול
         const remSec = Math.floor(remainingMs / 1000);
         cardEl.className = `mb-3 p-3.5 rounded-2xl border ${baseCard} transition-all`;
         iconEl.textContent = '🍼';
@@ -1152,17 +1146,14 @@
       wEl.textContent = `${w} kg`;
       let doseStr = '';
       if (med.includes('נובימול')) {
-        // 15 מ"ג לק"ג, ריכוז 100 מ"ג ל-1 מ"ל => 0.15 מ"ל לק"ג
         const ml = (w * 0.15).toFixed(2);
         doseStr = isHe ? `${ml} מ״ל (לפי 0.15 מ״ל/ק״ג)` : `${ml} ml (0.15 ml/kg)`;
         if (!doseInp.dataset.touched) doseInp.value = `${ml} מ״ל`;
       } else if (med.includes('אקמולי')) {
-        // 15 מ"ג לק"ג, סירופ 125 מ"ג ל-5 מ"ל (25 מ"ג/מ"ל) => 0.6 מ"ל לק"ג
         const ml = (w * 0.6).toFixed(1);
         doseStr = isHe ? `${ml} מ״ל סירופ (לפי 15 מ״ג/ק״ג)` : `${ml} ml syrup (15 mg/kg)`;
         if (!doseInp.dataset.touched) doseInp.value = `${ml} מ״ל`;
       } else if (med.includes('נורופן')) {
-        // 5-10 מ"ג לק"ג, סירופ 100 מ"ג ל-5 מ"ל (20 מ"ג/מ"ל) => 0.25-0.5 מ"ל לק"ג
         const mlMin = (w * 0.25).toFixed(1);
         const mlMax = (w * 0.5).toFixed(1);
         doseStr = isHe ? `${mlMin}–${mlMax} מ״ל (מגיל 3 חודשים+)` : `${mlMin}–${mlMax} ml (3m+)`;
@@ -2431,14 +2422,14 @@
       const avgMlDay = Math.round(st.totalMl / daysCount);
       if (state.lang === 'en') {
         return [
-          `Age: ${ageTxt} | Weight: ${state.profile.weightKg || '—'} kg | Length: ${state.profile.heightCm || '—'} cm | BMI: ${bmi || '—'}`,
+          `KatanCheck Report | Age: ${ageTxt} | Weight: ${state.profile.weightKg || '—'} kg | Length: ${state.profile.heightCm || '—'} cm | BMI: ${bmi || '—'}`,
           `${getGrowthPercentilesText()}`,
           `Feeds: ${st.feedCount} (${st.totalMl} ml total, ~${avgMlDay} ml/day) | Sleep: ${formatSleepDuration(st.sleepSec)}`,
           `Diapers: ${st.poops} poop, ${st.pees} pee | Vitamin: ${st.vitamins} | Tummy: ${formatDuration(st.tummySec)}`
         ].join('\n');
       }
       return [
-        `גיל: ${ageTxt} | משקל: ${state.profile.weightKg || '—'} ק״ג | אורך: ${state.profile.heightCm || '—'} ס״מ | BMI: ${bmi || '—'}`,
+        `דוח קטנצ׳ק | גיל: ${ageTxt} | משקל: ${state.profile.weightKg || '—'} ק״ג | אורך: ${state.profile.heightCm || '—'} ס״מ | BMI: ${bmi || '—'}`,
         `${getGrowthPercentilesText()}`,
         `האכלות: ${st.feedCount} (${st.totalMl} מ״ל סה״כ, כ-${avgMlDay} מ״ל/יום) | שינה: ${formatSleepDuration(st.sleepSec)}`,
         `חיתולים: ${st.poops} קקי, ${st.pees} פיפי | ויטמין: ${st.vitamins} | זמן בטן: ${formatDuration(st.tummySec)}`
@@ -2500,7 +2491,7 @@
       const monthly = computePeriodStats('monthly');
 
       const rows = [
-        ['דוח סיכום גדילה ופעילות - אורי', new Date().toLocaleString('he-IL')],
+        ['קטנצ׳ק (KatanCheck) - דוח סיכום גדילה ופעילות - אורי', new Date().toLocaleString('he-IL')],
         ['גיל', ageTxt, 'משקל (ק"ג)', state.profile.weightKg || '', 'גובה (ס"מ)', state.profile.heightCm || '', 'BMI', bmi, 'אחוזון WHO', getGrowthPercentilesText()],
         [],
         ['תקופה', 'מספר האכלות', 'סה"כ מ"ל', 'סה"כ שינה (דקות)', 'זמן בטן (דקות)', 'קקי', 'פיפי', 'ויטמין', 'מקלחת'],
@@ -2526,7 +2517,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ori-growth-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `katancheck-ori-report-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2540,8 +2531,8 @@
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const inviteUrl = `${baseUrl}?family=${encodeURIComponent(code)}&role=${encodeURIComponent(otherRole)}`;
       const msg = state.lang === 'en'
-        ? `Join our baby tracker for Ori (Code: ${code}): ${inviteUrl}`
-        : `הצטרפות למעקב של אורי (קוד משפחה: ${code}): ${inviteUrl}`;
+        ? `Join KatanCheck for Ori (Family Code: ${code}): ${inviteUrl}`
+        : `הצטרפות לקטנצ׳ק - המעקב המשותף של אורי (קוד משפחה: ${code}): ${inviteUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
@@ -2581,7 +2572,7 @@
 
     function getTopicName() {
       const cleanCode = (state.familyCode || 'DEFAULT').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-      return 'babytracker_sync_' + cleanCode;
+      return 'katancheck_sync_' + cleanCode;
     }
 
     async function parseNtfyLine(line) {
